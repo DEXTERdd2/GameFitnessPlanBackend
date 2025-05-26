@@ -1,0 +1,60 @@
+# Build Folders
+/bin/
+/obj/
+/out/
+/release/
+/publish/
+/Debug/
+/Release/
+
+# Visual Studio files and folders
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# ASP.NET Core files
+appsettings*.json
+appsettings.Development.json
+appsettings.Production.json
+appsettings.Stripe.json
+
+# Node modules and package managers
+/node_modules/
+/.pnp/
+/.pnp.js
+
+# Logs and reports
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+coverage/
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Miscellaneous
+.DS_Store
+Thumbs.db
+*.log
+*.vsix
+*.psess
+*.vsp
+*.vsixmanifest
+
+# Publish Output
+PublishOutput/
+
+# Rider IDE
+.idea/
+
+# Others
+*.pidb
+*.userprefs
+*.tmproj
+*.vscode/

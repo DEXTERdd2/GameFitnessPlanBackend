@@ -1,0 +1,100 @@
+﻿using GamePlanBackend.Application.Common.MiddleWare;
+using GamePlanBackend.Application.Common.ResponseType;
+using GamePlanBackend.Application.DTOs.AuthDtos;
+using GamePlanBackend.Domain.Entities;
+using GamePlanBackend.Domain.Interference.IAuthService;
+using GamePlanBackend.Infrastructure.Auth.JWT;
+using GamePlanBackend.Infrastructure.Data;
+using Microsoft.Extensions.Configuration;
+
+namespace GamePlanBackend.Infrastructure.Services.AuthService
+{
+    public class AuthService : IAuthService
+    {
+        private readonly GamePlanBackendDbContext _context;
+        private readonly IConfiguration _config;
+
+        public AuthService(GamePlanBackendDbContext context, IConfiguration config)
+        {
+            _context = context;
+            _config = config;
+        }
+
+        public ResponseModel Register(RegisterRequest request)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
+                    return ResponseData.NotSuccessResponse("Email and Password are required.");
+
+                var exists = _context.Tb_Users.Any(u => u.Email == request.Email);
+                if (exists)
+                    return ResponseData.NotSuccessResponse("User already exists with this email.");
+
+                var newUser = new Tb_User
+                {
+                    Name = request.Name,
+                    Email = request.Email,
+                    Password = request.Password, 
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                _context.Tb_Users.Add(newUser);
+                _context.SaveChanges();
+
+                return ResponseData.GetSuccessResponse( "User registered successfully.");
+            }
+            catch (Exception ex)
+            {
+                return ResponseData.ErrorResponse("Registration failed", ex.Message);
+            }
+        }
+
+        public ResponseModel Login(LoginRequest request)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(request.email) || string.IsNullOrWhiteSpace(request.password))
+                    return ResponseData.NotSuccessResponse("Email/Username and Password required.");
+
+                Tb_User? user = null;
+                if (!request.email.Contains("@"))
+                {
+                    user = _context.Tb_Users.FirstOrDefault(u => u.Name == request.email);
+                }
+                else
+                {
+                    user = _context.Tb_Users.FirstOrDefault(u => u.Email == request.email);
+                }
+
+                if (user == null || user.Password.Trim() != request.password.Trim())
+                    return ResponseData.NotSuccessResponse("Invalid email/username or password.");
+
+                string secretKey = _config["Jwt:SecretKey"];
+
+                if (string.IsNullOrWhiteSpace(secretKey) || secretKey.Length < 16)
+                {
+                    throw new ArgumentException("Secret key is invalid. Minimum 16 characters.");
+                }
+
+                string token = JwtTokenHelper.GenerateToken(user.Name ?? "", user.Email ?? "", secretKey);
+
+
+                var loginResponse = new LoginResponse
+                {
+                    Id = user.Id.ToString(),
+                    Name = user.Name ?? "",
+                    Email = user.Email ?? "",
+                    Token = token,
+                    CreatedAt = user.CreatedAt
+                };
+
+                return ResponseData.GetSuccessResponse(loginResponse, "Login successful.");
+            }
+            catch (Exception ex)
+            {
+                return ResponseData.ErrorResponse("Login failed", ex.Message);
+            }
+        }
+    }
+}
