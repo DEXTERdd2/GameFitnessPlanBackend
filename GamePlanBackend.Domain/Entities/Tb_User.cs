@@ -9,21 +9,34 @@ namespace GamePlanBackend.Domain.Entities
         [Key]
         public int Id { get; set; }
 
-        [Required, MaxLength(100)]
-        public string? Name { get; set; } 
-
         [Required, MaxLength(150)]
-        public string? Email { get; set; }
+        public string Email { get; set; } = string.Empty;
 
-        [Required]
-        public string? Password { get; set; }
+        [Required, MaxLength(255)]
+        public string PasswordHash { get; set; } = string.Empty;
+
+        [MaxLength(50)]
+        public string? Username { get; set; }
+
+        public string? LifestyleTag { get; set; }
+
+        public string? PhysioTag { get; set; }
+
+        public string? BehaviorTag { get; set; }
+
+        public string? ProfileJson { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        public string? ResetCode { get; set; }
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? ResetCodeExpiry { get; set; }
+        public string? ResetCode { get; set; }
 
-        [JsonIgnore]
-        public virtual ICollection<Tb_PurchasedItem>? PurchasedItems { get; set; }
+        //[JsonIgnore]
+        //public virtual ICollection<Tb_UserChecklist>? UserChecklists { get; set; }
+
+        //[JsonIgnore]
+        //public virtual ICollection<Tb_Microtransaction>? Microtransactions { get; set; }
     }
+
 }

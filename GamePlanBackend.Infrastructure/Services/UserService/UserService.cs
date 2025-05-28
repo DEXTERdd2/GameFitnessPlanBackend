@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using GamePlanBackend.Application.Common.MiddleWare;
+﻿using GamePlanBackend.Application.Common.MiddleWare;
 using GamePlanBackend.Application.Common.ResponseType;
 using GamePlanBackend.Application.DTOs.Tb_UserDto;
 using GamePlanBackend.Domain.Interference.IUserService;
@@ -28,7 +23,7 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
                     .Select(u => new UserDto
                     {
                         Id = u.Id,
-                        Name = u.Name ?? "",
+                        Username = u.Username ?? "",
                         Email = u.Email ?? "",
                         CreatedAt = u.CreatedAt
 
@@ -53,7 +48,7 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
                 var dto = new UserDto
                 {
                     Id = user.Id,
-                    Name = user.Name ?? "",
+                    Username = user.Username ?? "",
                     Email = user.Email ?? "",
                     CreatedAt = user.CreatedAt
                 };
@@ -74,7 +69,7 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
                 if (user == null)
                     return ResponseData.NotSuccessResponse("User not found.");
 
-                user.Name = dto.Name;
+                user.Username = dto.Username;
                 user.Email = dto.Email;
                 _context.SaveChanges();
 

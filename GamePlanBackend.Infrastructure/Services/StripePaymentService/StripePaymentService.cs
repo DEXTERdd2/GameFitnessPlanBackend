@@ -32,7 +32,7 @@ namespace GamePlanBackend.Infrastructure.Services.StripePaymentService
 
                 var options = new PaymentIntentCreateOptions
                 {
-                    Amount = paymentRequest.Amount * 100, // Convert to cents (Stripe expects cents)
+                    Amount = paymentRequest.Amount * 100, 
                     Currency = paymentRequest.Currency.ToLower(),
                     PaymentMethodTypes = new List<string> { "card" }
                 };
@@ -40,7 +40,7 @@ namespace GamePlanBackend.Infrastructure.Services.StripePaymentService
                 var service = new PaymentIntentService();
                 var paymentIntent = await service.CreateAsync(options);
 
-                // Return only clientSecret without additional metadata
+                
                 return new JsonResult(new { clientSecret = paymentIntent.ClientSecret });
             }
             catch (StripeException ex)
@@ -53,7 +53,7 @@ namespace GamePlanBackend.Infrastructure.Services.StripePaymentService
             }
         }
 
-        // ✅ Create Checkout Session (For QR Code)
+       
         public async Task<CreateCheckoutSessionDto> CreateCheckoutSession(CreateCheckoutSessionDto checkoutRequest)
         {
             try
@@ -63,44 +63,48 @@ namespace GamePlanBackend.Infrastructure.Services.StripePaymentService
 
                 var sessionService = new SessionService();
 
-                // Create the session first, without referencing session.Id in the metadata
-                var session = await sessionService.CreateAsync(new SessionCreateOptions
+                var sessionCreateOptions = new SessionCreateOptions
                 {
                     PaymentMethodTypes = new List<string> { "card" },
                     LineItems = new List<SessionLineItemOptions>
-            {
-                new SessionLineItemOptions
-                {
-                    PriceData = new SessionLineItemPriceDataOptions
-                    {
-                        Currency = checkoutRequest.Currency,
-                        UnitAmount = (long)(checkoutRequest.Amount * 100), // Convert to cents
-                    },
-                    Quantity = 1
-                }
-            },
+       {
+           new SessionLineItemOptions
+           {
+               PriceData = new SessionLineItemPriceDataOptions
+               {
+                   Currency = checkoutRequest.Currency,
+                   ProductData = new SessionLineItemPriceDataProductDataOptions { Name = checkoutRequest.ProductName },
+                   UnitAmount = (long)(checkoutRequest.Amount * 100), 
+               },
+               Quantity = 1,
+           }
+       },
                     Mode = "payment",
                     SuccessUrl = checkoutRequest.SuccessUrl,
                     CancelUrl = checkoutRequest.CancelUrl,
-                });
+                };
+
+                var session = await sessionService.CreateAsync(sessionCreateOptions);
 
                 return new CreateCheckoutSessionDto
                 {
                     Amount = checkoutRequest.Amount,
                     Currency = checkoutRequest.Currency,
+                    ProductName = checkoutRequest.ProductName,
                     SuccessUrl = checkoutRequest.SuccessUrl,
                     CancelUrl = checkoutRequest.CancelUrl,
-                    CheckoutUrl = session.Url
+                    CheckoutUrl = session.Url ?? string.Empty
                 };
             }
             catch (StripeException ex)
             {
-                throw new Exception($"Stripe Error: {ex.StripeError.Message}");
+                throw new Exception($"Stripe Error: {ex.StripeError?.Message ?? ex.Message}");
             }
             catch (Exception ex)
             {
                 throw new Exception($"Checkout Session Creation Failed: {ex.Message}");
             }
         }
+
     }
 }

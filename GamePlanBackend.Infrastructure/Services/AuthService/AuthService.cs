@@ -27,16 +27,23 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                 if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
                     return ResponseData.NotSuccessResponse("Email and Password are required.");
 
+
+                if (!string.IsNullOrWhiteSpace(request.Name) &&
+          _context.Tb_Users.Any(u => u.Username == request.Name))
+                    return ResponseData.NotSuccessResponse("Name already exists.");
+
+
                 var exists = _context.Tb_Users.Any(u => u.Email == request.Email);
                 if (exists)
                     return ResponseData.NotSuccessResponse("User already exists with this email.");
 
                 var newUser = new Tb_User
                 {
-                    Name = request.Name,
+                    Username = request.Name,
                     Email = request.Email,
-                    Password = request.Password, 
-                    CreatedAt = DateTime.UtcNow
+                    PasswordHash = request.Password, 
+                    CreatedAt = DateTime.UtcNow,
+                    
                 };
 
                 _context.Tb_Users.Add(newUser);
@@ -60,14 +67,14 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                 Tb_User? user = null;
                 if (!request.email.Contains("@"))
                 {
-                    user = _context.Tb_Users.FirstOrDefault(u => u.Name == request.email);
+                    user = _context.Tb_Users.FirstOrDefault(u => u.Username == request.email);
                 }
                 else
                 {
                     user = _context.Tb_Users.FirstOrDefault(u => u.Email == request.email);
                 }
 
-                if (user == null || user.Password.Trim() != request.password.Trim())
+                if (user == null || user.PasswordHash.Trim() != request.password.Trim())
                     return ResponseData.NotSuccessResponse("Invalid email/username or password.");
 
                 string secretKey = _config["Jwt:SecretKey"];
@@ -77,13 +84,13 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                     throw new ArgumentException("Secret key is invalid. Minimum 16 characters.");
                 }
 
-                string token = JwtTokenHelper.GenerateToken(user.Name ?? "", user.Email ?? "", secretKey);
+                string token = JwtTokenHelper.GenerateToken(user.Username ?? "", user.Email ?? "", secretKey);
 
 
                 var loginResponse = new LoginResponse
                 {
                     Id = user.Id.ToString(),
-                    Name = user.Name ?? "",
+                    Name = user.Username ?? "",
                     Email = user.Email ?? "",
                     Token = token,
                     CreatedAt = user.CreatedAt

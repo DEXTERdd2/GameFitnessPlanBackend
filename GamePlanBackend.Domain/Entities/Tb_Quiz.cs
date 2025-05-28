@@ -1,0 +1,38 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace GamePlanBackend.Domain.Entities
+{
+    public class Tb_Quiz
+    {
+        [Key]
+        public int Id { get; set; }
+
+        [Required]
+        public string QuizTitle { get; set; } = string.Empty;
+
+        public string? Description { get; set; }
+
+        public string? Icon { get; set; }
+
+        public string? Dimensions { get; set; }
+        public string? Archetypes { get; set; }
+        public string? AnswerOptions { get; set; }
+        public string? AnswerValues { get; set; }
+        public string? Questions { get; set; }
+        public string? ScoringLogic { get; set; }
+
+        [ForeignKey("User")]
+        public int UserId { get; set; }
+
+        public virtual Tb_User? User { get; set; }
+
+        public string? ResultData { get; set; }
+    }
+
+}

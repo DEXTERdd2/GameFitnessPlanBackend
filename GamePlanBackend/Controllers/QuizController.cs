@@ -1,0 +1,80 @@
+﻿using GamePlanBackend.Application.Common.MiddleWare;
+using GamePlanBackend.Application.Common.ResponseType;
+using GamePlanBackend.Application.DTOs.Tb_QuizDtos;
+using GamePlanBackend.Domain.Interference.IQuizService;
+using Microsoft.AspNetCore.Mvc;
+
+namespace GamePlanBackend.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class QuizController : ControllerBase
+    {
+        private readonly IQuizService _quizService;
+
+        public QuizController(IQuizService quizService)
+        {
+            _quizService = quizService;
+        }
+
+       
+        [HttpPost("add")]
+        public IActionResult AddQuiz([FromBody] QuizDto dto)
+        {
+            try
+            {
+                var result = _quizService.AddQuiz(dto);
+                return StatusCode(result.statusCode, result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ResponseData.ErrorResponse("Internal server error", ex.Message));
+            }
+        }
+
+        
+        [HttpGet("all")]
+        public IActionResult GetAllQuizzes()
+        {
+            try
+            {
+                var result = _quizService.GetAllQuizzes();
+                return StatusCode(result.statusCode, result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ResponseData.ErrorResponse("Failed to fetch quizzes", ex.Message));
+            }
+        }
+
+        [HttpGet("quizzesmeta")]
+        public IActionResult GetQuizzesMeta()
+        {
+            try
+            {
+                var result = _quizService.GetQuizzesMeta();
+                return StatusCode(result.statusCode, result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ResponseData.ErrorResponse("Internal server error", ex.Message));
+            }
+        }
+
+        [HttpGet("meta-with-questions/{id}")]
+        public IActionResult GetQuizMetaWithQuestions(int id)
+        {
+            try
+            {
+                var result = _quizService.GetQuizById(id);
+                return StatusCode(result.statusCode, result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ResponseData.ErrorResponse("Internal server error", ex.Message));
+            }
+        }
+
+
+    }
+}

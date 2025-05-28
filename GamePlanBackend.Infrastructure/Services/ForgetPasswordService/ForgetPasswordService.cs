@@ -78,9 +78,9 @@ namespace GamePlanBackend.Infrastructure.Services.ForgetPasswordService
                 if (user == null)
                     return ResponseData.NotSuccessResponse("Invalid or expired code.");
 
-                user.Password = request.NewPassword;
+                user.PasswordHash = request.NewPassword;
                 user.ResetCode = null;
-                user.ResetCodeExpiry = null;
+                user.ResetCodeExpiry = DateTime.MinValue;
                 _context.SaveChanges();
 
                 return ResponseData.SaveResponse("Password reset successful.");

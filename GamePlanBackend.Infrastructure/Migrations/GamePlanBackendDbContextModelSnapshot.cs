@@ -22,97 +22,43 @@ namespace GamePlanBackend.Infrastructure.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
-            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_Checklist", b =>
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_Quiz", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AnswerOptions")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("AnswerValues")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Archetypes")
+                        .HasColumnType("longtext");
 
                     b.Property<string>("Description")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("Slug")
+                    b.Property<string>("Dimensions")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("Title")
+                    b.Property<string>("Icon")
                         .HasColumnType("longtext");
 
-                    b.HasKey("Id");
-
-                    b.ToTable("Tb_Checklists");
-                });
-
-            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_ChecklistItem", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("ChecklistId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsCheckedByDefault")
-                        .HasColumnType("tinyint(1)");
-
-                    b.Property<string>("Text")
+                    b.Property<string>("Questions")
                         .HasColumnType("longtext");
 
-                    b.HasKey("Id");
-
-                    b.HasIndex("ChecklistId");
-
-                    b.ToTable("Tb_ChecklistItems");
-                });
-
-            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_MicroTool", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Description")
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("Slug")
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("Title")
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("ToolType")
-                        .HasColumnType("longtext");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Tb_MicroTools");
-                });
-
-            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_PurchasedItem", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ItemSlug")
+                    b.Property<string>("QuizTitle")
                         .IsRequired()
                         .HasColumnType("longtext");
 
-                    b.Property<string>("ItemType")
-                        .IsRequired()
+                    b.Property<string>("ResultData")
                         .HasColumnType("longtext");
 
-                    b.Property<DateTime>("PurchasedAt")
-                        .HasColumnType("datetime(6)");
-
-                    b.Property<string>("StripePaymentId")
+                    b.Property<string>("ScoringLogic")
                         .HasColumnType("longtext");
 
                     b.Property<int>("UserId")
@@ -122,10 +68,10 @@ namespace GamePlanBackend.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Tb_PurchasedItems");
+                    b.ToTable("Tb_Quizzes");
                 });
 
-            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_User", b =>
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_QuizResult", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -136,18 +82,55 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<string>("QuizTitle")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("ResultData")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Tb_QuizResults");
+                });
+
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BehaviorTag")
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("varchar(150)");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                    b.Property<string>("LifestyleTag")
+                        .HasColumnType("longtext");
 
-                    b.Property<string>("Password")
+                    b.Property<string>("PasswordHash")
                         .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("PhysioTag")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("ProfileJson")
                         .HasColumnType("longtext");
 
                     b.Property<string>("ResetCode")
@@ -156,26 +139,22 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.Property<DateTime?>("ResetCodeExpiry")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Username")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
                     b.HasKey("Id");
 
                     b.ToTable("Tb_Users");
                 });
 
-            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_ChecklistItem", b =>
-                {
-                    b.HasOne("GamePlanBackend.Domain.Entities.Tb_Checklist", "Checklist")
-                        .WithMany("Items")
-                        .HasForeignKey("ChecklistId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Checklist");
-                });
-
-            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_PurchasedItem", b =>
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_Quiz", b =>
                 {
                     b.HasOne("GamePlanBackend.Domain.Entities.Tb_User", "User")
-                        .WithMany("PurchasedItems")
+                        .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -183,14 +162,15 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_Checklist", b =>
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_QuizResult", b =>
                 {
-                    b.Navigation("Items");
-                });
+                    b.HasOne("GamePlanBackend.Domain.Entities.Tb_User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_User", b =>
-                {
-                    b.Navigation("PurchasedItems");
+                    b.Navigation("User");
                 });
 #pragma warning restore 612, 618
         }

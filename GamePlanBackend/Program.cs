@@ -16,6 +16,10 @@ using GamePlanBackend.Infrastructure.Services.ForgetPasswordService;
 using Stripe;
 using ArcadeGameBackend.Domain.Interfaces.IStripePaymentService;
 using GamePlanBackend.Infrastructure.Services.StripePaymentService;
+using GamePlanBackend.Domain.Interference.IQuizService;
+using GamePlanBackend.Infrastructure.Services.QuizService;
+using GamePlanBackend.Infrastructure.Services.QuizResultService;
+using GamePlanBackend.Domain.Interference.IQuizResultService;
 
 
 
@@ -41,6 +45,8 @@ builder.Services.AddScoped<IForgetPassword, ForgetPasswordService>();
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IStripePaymentService, StripePaymentService>();
+builder.Services.AddScoped<IQuizService, QuizService>();
+builder.Services.AddScoped<IQuizResultService, QuizResultService>();
 
 
 
