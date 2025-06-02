@@ -86,6 +86,16 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
 
                 string token = JwtTokenHelper.GenerateToken(user.Username ?? "", user.Email ?? "", secretKey);
 
+                // Paid items fetch karo yahan
+                var paidItems = _context.Tb_Payments
+                    .Where(p => p.UserId == user.Id && p.Status.ToLower() == "paid")
+                    .Select(p => new PaidItemDto
+                    {
+                        ChecklistName = p.ChecklistName,
+                        ToolName = p.ToolName,
+                        Price = p.Price,
+                        CreatedAt = p.CreatedAt ?? DateTime.UtcNow
+                    }).ToList();
 
                 var loginResponse = new LoginResponse
                 {
@@ -93,7 +103,8 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                     Name = user.Username ?? "",
                     Email = user.Email ?? "",
                     Token = token,
-                    CreatedAt = user.CreatedAt
+                    CreatedAt = user.CreatedAt,
+                    PaidItems = paidItems
                 };
 
                 return ResponseData.GetSuccessResponse(loginResponse, "Login successful.");
@@ -103,5 +114,6 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                 return ResponseData.ErrorResponse("Login failed", ex.Message);
             }
         }
+
     }
 }

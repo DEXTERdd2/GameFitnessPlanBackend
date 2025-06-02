@@ -1,5 +1,4 @@
-﻿
-using System.Net.Mail;
+﻿using System.Net.Mail;
 using System.Net;
 using GamePlanBackend.Application.Common.MiddleWare;
 using GamePlanBackend.Application.Common.ResponseType;

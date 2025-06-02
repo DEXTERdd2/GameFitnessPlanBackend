@@ -20,6 +20,12 @@ using GamePlanBackend.Domain.Interference.IQuizService;
 using GamePlanBackend.Infrastructure.Services.QuizService;
 using GamePlanBackend.Infrastructure.Services.QuizResultService;
 using GamePlanBackend.Domain.Interference.IQuizResultService;
+using GamePlanBackend.Domain.Interference.IChecklistService;
+using GamePlanBackend.Infrastructure.Services.ChecklistService;
+using GamePlanBackend.Domain.Interference.IUserChecklistProgressService;
+using GamePlanBackend.Infrastructure.Services.UserChecklistProgressService;
+using GamePlanBackend.Domain.Interference.IPaymentService;
+using GamePlanBackend.Infrastructure.Services.PaymentService;
 
 
 
@@ -47,6 +53,9 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IStripePaymentService, StripePaymentService>();
 builder.Services.AddScoped<IQuizService, QuizService>();
 builder.Services.AddScoped<IQuizResultService, QuizResultService>();
+builder.Services.AddScoped<IChecklistService, ChecklistService>();
+builder.Services.AddScoped<IUserChecklistProgressService, UserChecklistProgressService>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
 
 
 

@@ -39,35 +39,36 @@ namespace GamePlanBackend.Infrastructure.Services.QuizResultService
             }
         }
 
-        public ResponseModel GetQuizResult(QuizResultResponse response)
+        public ResponseModel GetQuizResult(int userId)
         {
             try
             {
-                var query = _context.Tb_QuizResults
-                    .Where(r => r.UserId == response.userId && r.QuizTitle == response.quizTitle);
+                var results = _context.Tb_QuizResults
+                    .Where(r => r.UserId == userId)
+                    .OrderByDescending(r => r.CreatedAt)
+                    .ToList();
 
-                if (response.createdAt.HasValue)
-                    query = query.Where(r => r.CreatedAt == response.createdAt.Value);
+                if (results == null || results.Count == 0)
+                    return ResponseData.ErrorResponse("No results found for the user.");
 
-                var result = query.OrderByDescending(r => r.CreatedAt).FirstOrDefault();
-
-                if (result == null)
-                    return ResponseData.ErrorResponse("Result not found");
-
-                var dto = new QuizResultDto
+           
+                var dtoList = results.Select(result => new QuizResultDto
                 {
                     UserId = result.UserId,
                     QuizTitle = result.QuizTitle,
                     ResultData = result.ResultData,
                     CreatedAt = result.CreatedAt
-                };
+                }).ToList();
 
-                return ResponseData.GetSuccessResponse(dto, "Quiz result fetched.");
+                return ResponseData.GetSuccessResponse(dtoList, "Quiz results fetched for the user.");
             }
             catch (Exception ex)
             {
-                return ResponseData.ErrorResponse("Failed to fetch quiz result", ex.Message);
+                return ResponseData.ErrorResponse("Failed to fetch quiz results", ex.Message);
             }
         }
+
+
+
     }
 }

@@ -6,7 +6,7 @@ namespace GamePlanBackend.Domain.Interference.IQuizResultService
     public interface IQuizResultService
     {
         ResponseModel SaveQuizResult(QuizResultDto dto);
-        ResponseModel GetQuizResult(QuizResultResponse response);
+        ResponseModel GetQuizResult(int userId);
 
     }
 }

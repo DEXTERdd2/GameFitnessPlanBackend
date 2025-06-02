@@ -30,12 +30,12 @@ namespace GamePlanBackend.Controllers
             }
         }
 
-        [HttpPost("get-result")]
-        public IActionResult GetQuizResult(QuizResultResponse response)
+        [HttpGet("get-result")]
+        public IActionResult GetQuizResult(int userId)
         {
             try
             {
-                var result = _quizResultService.GetQuizResult(response);
+                var result = _quizResultService.GetQuizResult( userId);
                 return Ok(result);
             }
             catch (Exception ex)
