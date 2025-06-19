@@ -177,6 +177,38 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.ToTable("Tb_QuizResults");
                 });
 
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_SpinReward", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DataJson")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("SpinTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Tb_SpinRewards");
+                });
+
             modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_User", b =>
                 {
                     b.Property<int>("Id")
@@ -189,6 +221,9 @@ namespace GamePlanBackend.Infrastructure.Migrations
                         .HasColumnType("longtext");
 
                     b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("DateOfBirth")
                         .HasColumnType("datetime(6)");
 
                     b.Property<string>("Email")
@@ -280,6 +315,17 @@ namespace GamePlanBackend.Infrastructure.Migrations
                 });
 
             modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_QuizResult", b =>
+                {
+                    b.HasOne("GamePlanBackend.Domain.Entities.Tb_User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_SpinReward", b =>
                 {
                     b.HasOne("GamePlanBackend.Domain.Entities.Tb_User", "User")
                         .WithMany()

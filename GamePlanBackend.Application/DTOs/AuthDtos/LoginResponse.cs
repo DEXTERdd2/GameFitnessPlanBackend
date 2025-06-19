@@ -8,6 +8,6 @@
         public string Token { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
 
-        public List<PaidItemDto> PaidItems { get; set; } = new List<PaidItemDto>();
+       
     }
 }

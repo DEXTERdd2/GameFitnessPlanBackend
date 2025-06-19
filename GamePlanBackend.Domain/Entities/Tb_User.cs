@@ -26,17 +26,15 @@ namespace GamePlanBackend.Domain.Entities
 
         public string? ProfileJson { get; set; }
 
+        public DateTime? DateOfBirth { get; set; }
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? ResetCodeExpiry { get; set; }
         public string? ResetCode { get; set; }
 
-        //[JsonIgnore]
-        //public virtual ICollection<Tb_UserChecklist>? UserChecklists { get; set; }
-
-        //[JsonIgnore]
-        //public virtual ICollection<Tb_Microtransaction>? Microtransactions { get; set; }
+       
     }
 
 }

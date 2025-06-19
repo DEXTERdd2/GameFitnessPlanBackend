@@ -12,5 +12,7 @@ namespace GamePlanBackend.Domain.Interference.IAuthService
     {
         ResponseModel Register(RegisterRequest request);
         ResponseModel Login(LoginRequest request);
+        ResponseModel OAuthLogin(OAuthLoginRequest request);
+        ResponseModel UpdateUserProfile(UpdateProfileRequest request);
     }
 }

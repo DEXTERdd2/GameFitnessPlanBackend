@@ -1,5 +1,6 @@
 ﻿using GamePlanBackend.Application.Common.ResponseType;
 using GamePlanBackend.Application.DTOs.Tb_UserDto;
+using GamePlanBackend.Application.DTOs.Tb_UserDtos;
 
 namespace GamePlanBackend.Domain.Interference.IUserService
 {
@@ -7,7 +8,7 @@ namespace GamePlanBackend.Domain.Interference.IUserService
     {
         ResponseModel GetAll();
         ResponseModel GetById(int id);
-        ResponseModel Update(UserDto dto);
+        ResponseModel Update(UpdateAccountRequest request);
         ResponseModel Delete(int id);
     }
 }

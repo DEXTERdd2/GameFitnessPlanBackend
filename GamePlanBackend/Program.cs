@@ -26,6 +26,8 @@ using GamePlanBackend.Domain.Interference.IUserChecklistProgressService;
 using GamePlanBackend.Infrastructure.Services.UserChecklistProgressService;
 using GamePlanBackend.Domain.Interference.IPaymentService;
 using GamePlanBackend.Infrastructure.Services.PaymentService;
+using GamePlanBackend.Domain.Interference.ISpinRewardService;
+using GamePlanBackend.Infrastructure.Services.SpinRewardService;
 
 
 
@@ -35,7 +37,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<GamePlanBackendDbContext>(options =>
     options.UseMySql(
         builder.Configuration.GetConnectionString("DefaultConnection"),
-        new MySqlServerVersion(new Version(10, 11, 11)) // MariaDB version from your server info
+        new MySqlServerVersion(new Version(10, 11, 11)) 
     )
     .EnableDetailedErrors()
     .EnableSensitiveDataLogging()
@@ -56,6 +58,9 @@ builder.Services.AddScoped<IQuizResultService, QuizResultService>();
 builder.Services.AddScoped<IChecklistService, ChecklistService>();
 builder.Services.AddScoped<IUserChecklistProgressService, UserChecklistProgressService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddScoped<IPaidItemsService, PaidItemsService>();
+builder.Services.AddScoped<ISpinRewardService, SpinRewardService>();
+
 
 
 

@@ -1,6 +1,7 @@
 ﻿using GamePlanBackend.Application.Common.MiddleWare;
 using GamePlanBackend.Application.Common.ResponseType;
 using GamePlanBackend.Application.DTOs.Tb_UserDto;
+using GamePlanBackend.Application.DTOs.Tb_UserDtos;
 using GamePlanBackend.Domain.Interference.IUserService;
 using GamePlanBackend.Infrastructure.Data;
 
@@ -61,16 +62,40 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
             }
         }
 
-        public ResponseModel Update(UserDto dto)
+        public ResponseModel Update(UpdateAccountRequest request)
         {
             try
             {
-                var user = _context.Tb_Users.FirstOrDefault(u => u.Id == dto.Id);
+                var user = _context.Tb_Users.FirstOrDefault(u => u.Id == request.UserId);
                 if (user == null)
                     return ResponseData.NotSuccessResponse("User not found.");
 
-                user.Username = dto.Username;
-                user.Email = dto.Email;
+             
+                if (!string.IsNullOrEmpty(request.NewEmail))
+                {
+                 
+                    if (user.PasswordHash != request.EmailPassword)
+                        return ResponseData.NotSuccessResponse("Incorrect email password.");
+
+               
+                    user.Email = request.NewEmail;
+                }
+
+               
+                if (!string.IsNullOrEmpty(request.NewPassword))
+                {
+                   
+                    if (user.PasswordHash != request.CurrentPassword)
+                        return ResponseData.NotSuccessResponse("Incorrect current password.");
+
+                    if (request.NewPassword != request.ConfirmPassword)
+                        return ResponseData.NotSuccessResponse("New password and confirm password do not match.");
+
+                   
+                    user.PasswordHash = request.NewPassword;
+                }
+
+             
                 _context.SaveChanges();
 
                 return ResponseData.SaveResponse("User updated successfully.");
@@ -80,6 +105,7 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
                 return ResponseData.ErrorResponse("Error updating user", ex.Message);
             }
         }
+
 
         public ResponseModel Delete(int id)
         {

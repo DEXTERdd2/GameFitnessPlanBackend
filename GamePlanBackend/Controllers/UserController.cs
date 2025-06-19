@@ -1,5 +1,6 @@
 ﻿using GamePlanBackend.Application.Common.MiddleWare;
 using GamePlanBackend.Application.DTOs.Tb_UserDto;
+using GamePlanBackend.Application.DTOs.Tb_UserDtos;
 using GamePlanBackend.Domain.Interference.IUserService;
 using Microsoft.AspNetCore.Mvc;
 
@@ -44,12 +45,12 @@ namespace GamePlanBackend.Controllers
             }
         }
 
-        [HttpPut]
-        public IActionResult Update([FromBody] UserDto dto)
+        [HttpPut("update-account")]
+        public IActionResult UpdateAccount([FromForm] UpdateAccountRequest request)
         {
             try
             {
-                var result = _userService.Update(dto);
+                var result = _userService.Update(request); 
                 return StatusCode(result.statusCode, result);
             }
             catch (Exception ex)
@@ -57,6 +58,7 @@ namespace GamePlanBackend.Controllers
                 return StatusCode(500, ResponseData.ErrorResponse("Error updating user", ex.Message));
             }
         }
+
 
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)

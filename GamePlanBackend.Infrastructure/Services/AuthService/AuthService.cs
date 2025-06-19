@@ -57,6 +57,81 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
             }
         }
 
+
+
+        public ResponseModel OAuthLogin(OAuthLoginRequest request)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(request.Email))
+                    return ResponseData.NotSuccessResponse("Email is required");
+
+                var user = _context.Tb_Users.FirstOrDefault(u => u.Email == request.Email);
+
+                if (user == null)
+                {
+                    user = new Tb_User
+                    {
+                        Email = request.Email,
+                        PasswordHash = "", 
+                        CreatedAt = DateTime.UtcNow
+                    };
+
+                    _context.Tb_Users.Add(user);
+                    _context.SaveChanges();
+                }
+
+                return ResponseData.GetSuccessResponse(new { userId = user.Id }, "OAuth login successful");
+            }
+            catch (Exception ex)
+            {
+                return ResponseData.ErrorResponse("OAuth login failed", ex.Message);
+            }
+        }
+
+
+
+        public ResponseModel UpdateUserProfile(UpdateProfileRequest request)
+        {
+            try
+            {
+                var user = _context.Tb_Users.FirstOrDefault(u => u.Id == request.UserId);
+                if (user == null)
+                    return ResponseData.NotSuccessResponse("User not found.");
+
+               
+                if (!string.IsNullOrWhiteSpace(user.Username) && user.DateOfBirth != null)
+                    return ResponseData.NotSuccessResponse("Profile has already been completed.");
+
+             
+                var duplicate = _context.Tb_Users.Any(u => u.Username == request.DisplayName && u.Id != request.UserId);
+                if (duplicate)
+                    return ResponseData.NotSuccessResponse("This username is already taken.");
+
+        
+                user.Username = request.DisplayName;
+                user.DateOfBirth = request.DateOfBirth;
+                user.UpdatedAt = DateTime.UtcNow;
+
+                _context.SaveChanges();
+
+              
+
+                return ResponseData.GetSuccessResponse( "Profile updated & logged in.");
+            }
+            catch (Exception ex)
+            {
+                return ResponseData.ErrorResponse("Profile update failed", ex.Message);
+            }
+        }
+
+
+
+
+
+
+
+
         public ResponseModel Login(LoginRequest request)
         {
             try
@@ -86,16 +161,7 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
 
                 string token = JwtTokenHelper.GenerateToken(user.Username ?? "", user.Email ?? "", secretKey);
 
-                // Paid items fetch karo yahan
-                var paidItems = _context.Tb_Payments
-                    .Where(p => p.UserId == user.Id && p.Status.ToLower() == "paid")
-                    .Select(p => new PaidItemDto
-                    {
-                        ChecklistName = p.ChecklistName,
-                        ToolName = p.ToolName,
-                        Price = p.Price,
-                        CreatedAt = p.CreatedAt ?? DateTime.UtcNow
-                    }).ToList();
+              
 
                 var loginResponse = new LoginResponse
                 {
@@ -103,8 +169,7 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                     Name = user.Username ?? "",
                     Email = user.Email ?? "",
                     Token = token,
-                    CreatedAt = user.CreatedAt,
-                    PaidItems = paidItems
+                    CreatedAt = user.CreatedAt                   
                 };
 
                 return ResponseData.GetSuccessResponse(loginResponse, "Login successful.");
