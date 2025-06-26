@@ -22,7 +22,7 @@ namespace GamePlanBackend.Infrastructure.Services.StripePaymentService
 
         }
 
-        // ✅ Create Payment Intent (For Stripe Elements)
+    
         public async Task<IActionResult> CreatePaymentIntent(PaymentIntentRequest paymentRequest)
         {
             try

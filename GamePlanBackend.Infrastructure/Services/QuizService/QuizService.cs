@@ -1,4 +1,5 @@
-﻿using GamePlanBackend.Application.Common.MiddleWare;
+﻿
+using GamePlanBackend.Application.Common.MiddleWare;
 using GamePlanBackend.Application.Common.ResponseType;
 using GamePlanBackend.Application.DTOs.QuizDtos;
 using GamePlanBackend.Application.DTOs.Tb_QuizDtos;
@@ -83,7 +84,7 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                 var metas = _context.Tb_Quizzes
                     .Select(q => new QuizMetaDto
                     {
-                        Id = q.Id.ToString(),      // agar Id int hai, to string me convert karo
+                        Id = q.Id.ToString(),      
                         Title = q.QuizTitle,
                         Description = q.Description ?? "",
                         Icon = q.Icon ?? ""

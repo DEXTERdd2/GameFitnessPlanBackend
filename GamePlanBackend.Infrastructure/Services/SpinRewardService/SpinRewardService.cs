@@ -22,7 +22,7 @@ namespace GamePlanBackend.Infrastructure.Services.SpinRewardService
             _context = context;
         }
 
-        // Fetch the latest spin status for a user
+  
         public ResponseModel GetSpinStatus(int userId)
         {
             try
@@ -66,13 +66,13 @@ namespace GamePlanBackend.Infrastructure.Services.SpinRewardService
                 if (user == null)
                     return ResponseData.NotSuccessResponse("User not found.");
 
-                // Map SpinRewardDto to Tb_SpinReward
+                
                 var reward = new Tb_SpinReward
                 {
                     UserId = dto.UserId,
                     Label = dto.Reward?.Label,
                     Type = dto.Reward?.Type,
-                    DataJson = JsonSerializer.Serialize(dto.Reward?.Data),  // Serialize the Data
+                    DataJson = JsonSerializer.Serialize(dto.Reward?.Data),  
                     SpinTime = DateTime.UtcNow
                 };
 
