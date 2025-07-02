@@ -11,7 +11,7 @@ namespace GamePlanBackend.Infrastructure.CorsConfiguration
             {
                 options.AddPolicy("AllowSpecificOrigin", builder =>
                 {
-                    builder.WithOrigins("http://localhost:3000") // your React app's origin
+                    builder.WithOrigins("https://e771-185-107-56-105.ngrok-free.app") // your React app's origin
                            .AllowAnyHeader()
                            .AllowAnyMethod()
                            .AllowCredentials();

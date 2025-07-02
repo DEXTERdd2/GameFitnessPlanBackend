@@ -5,6 +5,7 @@ using GamePlanBackend.Domain.Entities;
 using GamePlanBackend.Domain.Interference.IAuthService;
 using GamePlanBackend.Infrastructure.Auth.JWT;
 using GamePlanBackend.Infrastructure.Data;
+using Google.Apis.Auth;
 using Microsoft.Extensions.Configuration;
 
 namespace GamePlanBackend.Infrastructure.Services.AuthService
@@ -24,32 +25,41 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
-                    return ResponseData.NotSuccessResponse("Email and Password are required.");
+                if (string.IsNullOrWhiteSpace(request.Email) ||
+                    string.IsNullOrWhiteSpace(request.Password))
 
+                {
+                    return ResponseData.NotSuccessResponse("Email and " +
+                        "" +
+                        "" +
+                        "Password are required.");
+                }
 
-                if (!string.IsNullOrWhiteSpace(request.Name) &&
-          _context.Tb_Users.Any(u => u.Username == request.Name))
+                
+
+                if (!string.IsNullOrWhiteSpace(request.Username) &&
+                    _context.Tb_Users.Any(u => u.Username == request.Username))
+                {
                     return ResponseData.NotSuccessResponse("Name already exists.");
+                }
 
-
-                var exists = _context.Tb_Users.Any(u => u.Email == request.Email);
-                if (exists)
+                if (_context.Tb_Users.Any(u => u.Email == request.Email))
+                {
                     return ResponseData.NotSuccessResponse("User already exists with this email.");
+                }
 
                 var newUser = new Tb_User
                 {
-                    Username = request.Name,
+                    Username = request.Username,
                     Email = request.Email,
                     PasswordHash = request.Password, 
-                    CreatedAt = DateTime.UtcNow,
-                    
+                    CreatedAt = DateTime.UtcNow
                 };
 
                 _context.Tb_Users.Add(newUser);
                 _context.SaveChanges();
 
-                return ResponseData.GetSuccessResponse( "User registered successfully.");
+                return ResponseData.GetSuccessResponse("User registered successfully.");
             }
             catch (Exception ex)
             {
@@ -58,30 +68,57 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
         }
 
 
-        //login with OAuth (Google, Facebook, etc.)
+
+
         public ResponseModel OAuthLogin(OAuthLoginRequest request)
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(request.Email))
-                    return ResponseData.NotSuccessResponse("Email is required");
+                if (string.IsNullOrWhiteSpace(request.Provider) || string.IsNullOrWhiteSpace(request.IdToken))
+                    return ResponseData.NotSuccessResponse("Provider and IdToken are required.");
 
-                var user = _context.Tb_Users.FirstOrDefault(u => u.Email == request.Email);
-
-                if (user == null)
+                if (request.Provider.ToLower() == "google")
                 {
-                    user = new Tb_User
+                    var payload = GoogleJsonWebSignature.ValidateAsync(request.IdToken,
+                        new GoogleJsonWebSignature.ValidationSettings
+                        {
+                            Audience = new[] { _config["Google:ClientId"] } // Add in appsettings.json
+                        }).Result;
+
+                    if (payload == null || string.IsNullOrEmpty(payload.Email))
+                        return ResponseData.NotSuccessResponse("Invalid Google token.");
+
+                    var user = _context.Tb_Users.FirstOrDefault(u => u.Email == payload.Email);
+
+                    if (user == null)
                     {
-                        Email = request.Email,
-                        PasswordHash = "", 
-                        CreatedAt = DateTime.UtcNow
+                        user = new Tb_User
+                        {
+                            Email = payload.Email,
+                            Username = payload.Name ?? payload.Email.Split('@')[0],
+                            PasswordHash = "",
+                            CreatedAt = DateTime.UtcNow
+                        };
+
+                        _context.Tb_Users.Add(user);
+                        _context.SaveChanges();
+                    }
+
+                    string token = JwtTokenHelper.GenerateToken(user.Username ?? "", user.Email ?? "", _config["Jwt:SecretKey"]);
+
+                    var response = new LoginResponse
+                    {
+                        Id = user.Id.ToString(),
+                        Name = user.Username ?? "",
+                        Email = user.Email ?? "",
+                        Token = token,
+                        CreatedAt = user.CreatedAt
                     };
 
-                    _context.Tb_Users.Add(user);
-                    _context.SaveChanges();
+                    return ResponseData.GetSuccessResponse(response, "OAuth login successful.");
                 }
 
-                return ResponseData.GetSuccessResponse(new { userId = user.Id }, "OAuth login successful");
+                return ResponseData.NotSuccessResponse("Unsupported provider.");
             }
             catch (Exception ex)
             {
