@@ -18,12 +18,6 @@ namespace GamePlanBackend.Domain.Entities
         [MaxLength(50)]
         public string? Username { get; set; }
 
-        public string? LifestyleTag { get; set; }
-
-        public string? PhysioTag { get; set; }
-
-        public string? BehaviorTag { get; set; }
-
         public string? ProfileJson { get; set; }
 
         public DateTime? DateOfBirth { get; set; }
