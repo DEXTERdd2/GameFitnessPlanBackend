@@ -4,6 +4,7 @@ using GamePlanBackend.Application.DTOs.Tb_UserDto;
 using GamePlanBackend.Application.DTOs.Tb_UserDtos;
 using GamePlanBackend.Domain.Interference.IUserService;
 using GamePlanBackend.Infrastructure.Data;
+using Newtonsoft.Json;
 
 namespace GamePlanBackend.Infrastructure.Services.UserService
 {
@@ -106,6 +107,58 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
             }
         }
 
+
+        public ResponseModel GetProfile(int userId)
+        {
+            try
+            {
+                var user = _context.Tb_Users.FirstOrDefault(u => u.Id == userId);
+                if (user == null)
+                    return ResponseData.NotSuccessResponse("User not found.");
+
+                var profileData = string.IsNullOrEmpty(user.ProfileJson)
+                    ? new UserProfileData()
+                    : JsonConvert.DeserializeObject<UserProfileData>(user.ProfileJson!);
+
+                var dto = new UserProfileDto
+                {
+                    Id = user.Id,
+                    Username = user.Username ?? "",
+                    Profile = profileData!
+                };
+
+                return ResponseData.GetSuccessResponse(dto, "Profile fetched.");
+            }
+            catch (Exception ex)
+            {
+                return ResponseData.ErrorResponse("Error fetching user profile", ex.Message);
+            }
+        }
+
+        public ResponseModel UpdateProfile(UpdateUserProfileRequest request)
+        {
+            try
+            {
+                var user = _context.Tb_Users.FirstOrDefault(u => u.Id == request.UserId);
+                if (user == null)
+                    return ResponseData.NotSuccessResponse("User not found.");
+
+                if (!string.IsNullOrEmpty(request.Username))
+                    user.Username = request.Username;
+
+                if (request.Profile != null)
+                    user.ProfileJson = JsonConvert.SerializeObject(request.Profile);
+
+                user.UpdatedAt = DateTime.UtcNow;
+                _context.SaveChanges();
+
+                return ResponseData.SaveResponse("Profile updated successfully.");
+            }
+            catch (Exception ex)
+            {
+                return ResponseData.ErrorResponse("Error updating user profile", ex.Message);
+            }
+        }
 
         public ResponseModel Delete(int id)
         {
