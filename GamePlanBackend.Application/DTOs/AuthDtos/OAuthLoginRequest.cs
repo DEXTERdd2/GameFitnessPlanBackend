@@ -5,7 +5,8 @@ namespace GamePlanBackend.Application.DTOs.AuthDtos
 {
     public class OAuthLoginRequest
     {
-        [EmailAddress]
-        public string? Email { get; set; } = string.Empty;
+     
+        public string? IdToken { get; set; } = string.Empty;
+        public string? Provider { get; set; } = string.Empty;
     }
 }
