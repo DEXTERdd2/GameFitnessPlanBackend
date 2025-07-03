@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.13.35828.75 d17.13
+VisualStudioVersion = 17.13.35828.75
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GamePlanBackend", "GamePlanBackend\GamePlanBackend.csproj", "{EEAD4B71-F62D-4526-A023-20594BBB73BB}"
 EndProject
@@ -10,6 +10,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GamePlanBackend.Domain", "GamePlanBackend.Domain\GamePlanBackend.Domain.csproj", "{530ADCF4-FD08-4DBC-8617-AF64838428C6}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GamePlanBackend.Infrastructure", "GamePlanBackend.Infrastructure\GamePlanBackend.Infrastructure.csproj", "{8516E851-64F9-44B1-AFD9-AE3D16EA8EEA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GamePlanBackend.Test", "GamePlanBackend.Test\GamePlanBackend.Test.csproj", "{F5C3E961-77B1-4A5D-B389-C1EEDA19E287}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -33,6 +35,10 @@ Global
 		{8516E851-64F9-44B1-AFD9-AE3D16EA8EEA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8516E851-64F9-44B1-AFD9-AE3D16EA8EEA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8516E851-64F9-44B1-AFD9-AE3D16EA8EEA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F5C3E961-77B1-4A5D-B389-C1EEDA19E287}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F5C3E961-77B1-4A5D-B389-C1EEDA19E287}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F5C3E961-77B1-4A5D-B389-C1EEDA19E287}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F5C3E961-77B1-4A5D-B389-C1EEDA19E287}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

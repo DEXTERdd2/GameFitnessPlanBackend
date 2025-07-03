@@ -1,4 +1,5 @@
 ﻿using GamePlanBackend.Application.Common.MiddleWare;
+using GamePlanBackend.Application.Common.ResponseType;
 using GamePlanBackend.Application.DTOs.AuthDtos;
 using GamePlanBackend.Domain.Interference.IAuthService;
 using Microsoft.AspNetCore.Mvc;
@@ -26,8 +27,12 @@ namespace GamePlanBackend.Controllers
             }
             catch (Exception ex)
             {
-                var error = ResponseData.ErrorResponse("Registration failed", ex.Message);
-                return StatusCode(error.statusCode, error);
+                var errorResponse = new ResponseModel
+                {
+                    statusCode = 500,
+                    Message = "Registration failed: " + ex.Message
+                };
+                return StatusCode(500, errorResponse); 
             }
         }
 
@@ -42,8 +47,12 @@ namespace GamePlanBackend.Controllers
             }
             catch (Exception ex)
             {
-                var error = ResponseData.ErrorResponse("OAuth login failed", ex.Message);
-                return StatusCode(error.statusCode, error);
+                var errorResponse = new ResponseModel
+                {
+                    statusCode = 500,
+                    Message = "OAuth login failed: " + ex.Message
+                };
+                return StatusCode(500, errorResponse);
             }
         }
 
@@ -57,8 +66,12 @@ namespace GamePlanBackend.Controllers
             }
             catch (Exception ex)
             {
-                var error = ResponseData.ErrorResponse("Profile update failed", ex.Message);
-                return StatusCode(error.statusCode, error);
+                var errorResponse = new ResponseModel
+                {
+                    statusCode = 500,
+                    Message = "Profile update failed: " + ex.Message
+                };
+                return StatusCode(500, errorResponse);
             }
         }
 
@@ -75,10 +88,13 @@ namespace GamePlanBackend.Controllers
             }
             catch (Exception ex)
             {
-                var error = ResponseData.ErrorResponse("Login failed", ex.Message);
-                return StatusCode(error.statusCode, error);
+                var errorResponse = new ResponseModel
+                {
+                    statusCode = 500,
+                    Message = "Login failed: " + ex.Message
+                };
+                return StatusCode(500, errorResponse); 
             }
         }
     }
-
 }

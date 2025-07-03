@@ -23,3 +23,5 @@ yarn-debug.log*
 yarn-error.log*
 
 .vs/
+/GamePlanBackend.Tests/bin/Debug/net8.0
+/ClassLibrary1
