@@ -5,7 +5,7 @@ using GamePlanBackend.Controllers;
 using GamePlanBackend.Domain.Interference.IAuthService;
 using GamePlanBackend.Application.DTOs.AuthDtos;
 using GamePlanBackend.Application.Common.ResponseType;
-
+  
 namespace GamePlanBackend.Api.Tests.Controllers
 {
     public class AuthControllerTests
@@ -23,7 +23,7 @@ namespace GamePlanBackend.Api.Tests.Controllers
         [Fact]
         public void Register_ShouldReturnSuccess_WhenValidRequest()
         {
-            var registerRequest = new RegisterRequest { Name = "Test User", Email = "test@example.com", Password = "Password123" };
+            var registerRequest = new RegisterRequest { Username = "Test User", Email = "test@example.com", Password = "Password123" };
             var expectedResponse = new ResponseModel { statusCode = 200, Message = "Registration successful" };
 
             _mockAuthService.Setup(service => service.Register(It.IsAny<RegisterRequest>()))
@@ -39,7 +39,7 @@ namespace GamePlanBackend.Api.Tests.Controllers
         [Fact]
         public void Register_ShouldReturnError_WhenExceptionThrown()
         {
-            var registerRequest = new RegisterRequest { Name = "Test User", Email = "test@example.com", Password = "Password123" };
+            var registerRequest = new RegisterRequest { Username = "Test User", Email = "test@example.com", Password = "Password123" };
             _mockAuthService.Setup(service => service.Register(It.IsAny<RegisterRequest>()))
                 .Throws(new Exception("Registration failed"));
             var result = _controller.Register(registerRequest) as ObjectResult;
@@ -57,7 +57,7 @@ namespace GamePlanBackend.Api.Tests.Controllers
         [Fact]
         public void OAuthLogin_ShouldReturnSuccess_WhenValidRequest()
         {
-            var oauthLoginRequest = new OAuthLoginRequest { Email = "test@example.com" };
+            var oauthLoginRequest = new OAuthLoginRequest { Provider = "Google" };
             var expectedResponse = new ResponseModel { statusCode = 200, Message = "OAuth login successful" };
             _mockAuthService.Setup(service => service.OAuthLogin(It.IsAny<OAuthLoginRequest>()))
                 .Returns(expectedResponse);
@@ -72,7 +72,7 @@ namespace GamePlanBackend.Api.Tests.Controllers
         [Fact]
         public void OAuthLogin_ShouldReturnError_WhenExceptionThrown()
         {
-            var oauthLoginRequest = new OAuthLoginRequest { Email = "test@example.com" };
+            var oauthLoginRequest = new OAuthLoginRequest { Provider = "Google" };
             _mockAuthService.Setup(service => service.OAuthLogin(It.IsAny<OAuthLoginRequest>()))
                 .Throws(new Exception("OAuth login failed"));
             var result = _controller.OAuthLogin(oauthLoginRequest) as ObjectResult;

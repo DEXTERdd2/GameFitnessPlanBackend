@@ -50,7 +50,7 @@ namespace GamePlanBackend.Controllers
         {
             try
             {
-                var result = _userService.Update(request); 
+                var result = _userService.Update(request);
                 return StatusCode(result.statusCode, result);
             }
             catch (Exception ex)
@@ -58,6 +58,35 @@ namespace GamePlanBackend.Controllers
                 return StatusCode(500, ResponseData.ErrorResponse("Error updating user", ex.Message));
             }
         }
+
+        [HttpGet("get-profile/{id}")]
+        public IActionResult GetProfile(int id)
+        {
+            try
+            {
+                var result = _userService.GetProfile(id);
+                return StatusCode(result.statusCode, result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ResponseData.ErrorResponse("Unexpected error fetching profile", ex.Message));
+            }
+        }
+
+        [HttpPut("update-profile")]
+        public IActionResult UpdateProfile([FromBody] UpdateUserProfileRequest request)
+        {
+            try
+            {
+                var result = _userService.UpdateProfile(request);
+                return StatusCode(result.statusCode, result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ResponseData.ErrorResponse("Unexpected error updating profile", ex.Message));
+            }
+        }
+
 
 
         [HttpDelete("{id}")]
