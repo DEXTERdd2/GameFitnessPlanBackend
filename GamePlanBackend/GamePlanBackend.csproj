@@ -21,7 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\GamePlanBackend.Application\GamePlanBackend.Application.csproj" />
     <ProjectReference Include="..\GamePlanBackend.Infrastructure\GamePlanBackend.Infrastructure.csproj" />
-    <ProjectReference Include="..\GamePlanBackend.Tests\GamePlanBackend.Tests.csproj" />
+  
   </ItemGroup>
 
 </Project>

@@ -20,16 +20,16 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="GamePlanBackendApplication Tests\" />
+    <Folder Include="GamePlanBackendDomain Tests\" />
+    <Folder Include="GamePlanBackendInfrastructure Tests\" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\GamePlanBackend.Application\GamePlanBackend.Application.csproj" />
     <ProjectReference Include="..\GamePlanBackend.Domain\GamePlanBackend.Domain.csproj" />
     <ProjectReference Include="..\GamePlanBackend.Infrastructure\GamePlanBackend.Infrastructure.csproj" />
     <ProjectReference Include="..\GamePlanBackend\GamePlanBackend.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="GamePlanBackendApplication Tests\" />
-    <Folder Include="GamePlanBackendDomain Tests\" />
-    <Folder Include="GamePlanBackendInfrastructure Tests\" />
   </ItemGroup>
 
 </Project>
