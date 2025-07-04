@@ -1,4 +1,5 @@
 ﻿using GamePlanBackend.Application.Common.MiddleWare;
+using GamePlanBackend.Application.Common.ResponseType;
 using GamePlanBackend.Domain.Interference.IUserChecklistProgressService;
 using Microsoft.AspNetCore.Mvc;
 
@@ -27,10 +28,14 @@ namespace GamePlanBackend.Controllers
             }
             catch (Exception ex)
             {
-              
-                var errorResponse = ResponseData.ErrorResponse("Internal server error while fetching checklist progress.", ex.Message);
+                var errorResponse = new ResponseModel
+                {
+                    statusCode = 500,
+                    Message = "Internal server error while fetching checklist progress. " + ex.Message
+                };
                 return StatusCode(500, errorResponse);
             }
+
         }
     }
 }

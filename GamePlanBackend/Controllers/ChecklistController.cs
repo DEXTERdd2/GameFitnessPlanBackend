@@ -29,7 +29,7 @@ namespace GamePlanBackend.Controllers
                 var errorResponse = new ResponseModel
                 {
                     statusCode = 500,
-                    Message = "Internal server error: " + ex.Message
+                    Message = "Internal server error:" + ex.Message
                 };
                 return StatusCode(500, errorResponse);
             }
