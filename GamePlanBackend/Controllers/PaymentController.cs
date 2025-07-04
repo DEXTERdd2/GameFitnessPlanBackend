@@ -1,4 +1,5 @@
 ﻿using GamePlanBackend.Application.Common.MiddleWare;
+using GamePlanBackend.Application.Common.ResponseType;
 using GamePlanBackend.Application.DTOs.PaymentDtos;
 using GamePlanBackend.Domain.Interference.IPaymentService;
 using Microsoft.AspNetCore.Mvc;
@@ -26,7 +27,13 @@ namespace GamePlanBackend.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, ResponseData.ErrorResponse(ex.Message, "Internal server error"));
+                var errorResponse = new ResponseModel
+                {
+                    statusCode = 500,
+                    Message = "Internal server error" + ex.Message
+                };
+                return StatusCode(500, errorResponse);
+             
             }
         }
 
@@ -40,7 +47,12 @@ namespace GamePlanBackend.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, ResponseData.ErrorResponse(ex.Message, "Internal server error"));
+                var errorResponse = new ResponseModel
+                {
+                    statusCode = 500,
+                    Message = "Internal server error" + ex.Message
+                };
+                return StatusCode(500, errorResponse);
             }
         }
     }

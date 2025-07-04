@@ -1,4 +1,5 @@
 ﻿using GamePlanBackend.Application.Common.MiddleWare;
+using GamePlanBackend.Application.Common.ResponseType;
 using GamePlanBackend.Application.DTOs.ForgetPasswordDto;
 using GamePlanBackend.Domain.Interference.IForgetPassword;
 using Microsoft.AspNetCore.Mvc;
@@ -26,7 +27,12 @@ namespace GamePlanBackend.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, ResponseData.ErrorResponse("Error", ex.Message));
+                var errorResponse = new ResponseModel
+                {
+                    statusCode = 500,
+                    Message = "Error" + ex.Message
+                };
+                return StatusCode(500, errorResponse);
             }
         }
 
@@ -40,7 +46,12 @@ namespace GamePlanBackend.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, ResponseData.ErrorResponse("Error", ex.Message));
+                var errorResponse = new ResponseModel
+                {
+                    statusCode = 500,
+                    Message = "Error" + ex.Message
+                };
+                return StatusCode(500, errorResponse);
             }
         }
 
@@ -54,7 +65,12 @@ namespace GamePlanBackend.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, ResponseData.ErrorResponse("Error", ex.Message));
+                var errorResponse = new ResponseModel
+                {
+                    statusCode = 500,
+                    Message = "Error" + ex.Message
+                };
+                return StatusCode(500, errorResponse);
             }
         }
     }

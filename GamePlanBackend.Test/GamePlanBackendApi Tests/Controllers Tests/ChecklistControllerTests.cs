@@ -70,7 +70,7 @@ namespace GamePlanBackend.Api.Tests.Controllers
             Assert.Equal(500, result.StatusCode);
             var response = result.Value as ResponseModel;
             Assert.NotNull(response);
-            Assert.Equal("Internal server error: Internal error while adding checklist", response.Message);
+            Assert.Equal("Internal server error:Internal error while adding checklist", response.Message);
         }
 
 

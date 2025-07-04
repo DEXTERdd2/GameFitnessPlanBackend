@@ -1,4 +1,5 @@
 ﻿using GamePlanBackend.Application.Common.MiddleWare;
+using GamePlanBackend.Application.Common.ResponseType;
 using GamePlanBackend.Domain.Interference.IPaymentService;
 using Microsoft.AspNetCore.Mvc;
 
@@ -25,7 +26,12 @@ namespace GamePlanBackend.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, ResponseData.ErrorResponse("Error fetching paid items.", ex.Message));
+                var errorResponse = new ResponseModel
+                {
+                    statusCode = 500,
+                    Message = "Error fetching paid items." + ex.Message
+                };
+                return StatusCode(500, errorResponse);
             }
         }
     }
