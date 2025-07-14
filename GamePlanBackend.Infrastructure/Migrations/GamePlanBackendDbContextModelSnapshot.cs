@@ -61,6 +61,39 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.ToTable("Tb_Checklists");
                 });
 
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_LeaderboardUser", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("LastUpdated")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Tb_User")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Wins")
+                        .HasColumnType("int");
+
+                    b.Property<int>("XP")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Tb_User");
+
+                    b.ToTable("Tb_LeaderboardUsers");
+                });
+
             modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_Payment", b =>
                 {
                     b.Property<int>("Id")
@@ -281,6 +314,15 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Tb_UserChecklistProgresses");
+                });
+
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_LeaderboardUser", b =>
+                {
+                    b.HasOne("GamePlanBackend.Domain.Entities.Tb_User", "User")
+                        .WithMany()
+                        .HasForeignKey("Tb_User");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_Payment", b =>
