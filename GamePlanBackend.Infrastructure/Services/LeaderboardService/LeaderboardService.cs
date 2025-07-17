@@ -22,26 +22,29 @@ namespace GamePlanBackend.Services.Implementations
             try
             {
                 var top3 = _dbContext.Tb_LeaderboardUsers
-             .Include(x => x.User)
-             .OrderByDescending(x => x.Score)
-             .Take(3)
-             .ToList() 
-             .Select((x, index) => new LeaderboardTop3Dto
-             {
-                 Rank = index + 1,
-                 Username = x.User?.Username ?? "Unknown",
-                 PointsRequired = 10000, 
-                 Wins = x.Wins
-             })
-             .ToList();
+                    .Include(x => x.User)
+                    .AsEnumerable() 
+                    .GroupBy(x => x.UserId)
+                    .Select(g => g.OrderByDescending(x => x.Score).First()) 
+                    .OrderByDescending(x => x.Score)
+                    .Take(3)
+                    .Select((x, index) => new LeaderboardTop3Dto
+                    {
+                        Rank = index + 1,
+                        Username = x.User?.Username ?? "Unknown",
+                        PointsRequired = 10000, 
+                        Wins = x.Wins
+                    })
+                    .ToList();
 
                 return ResponseData.FoundSuccessResponse(top3);
             }
             catch (Exception ex)
             {
-                return ResponseData.ErrorResponse( null, ex.Message);
+                return ResponseData.ErrorResponse(null, ex.Message);
             }
         }
+
 
         public ResponseModel GetSummary(int userId)
         {
@@ -75,15 +78,17 @@ namespace GamePlanBackend.Services.Implementations
             {
                 int skip = (page - 1) * limit;
 
-                var list = _dbContext.Tb_LeaderboardUsers
+                var leaderboard = _dbContext.Tb_LeaderboardUsers
                     .Include(x => x.User)
+                    .AsEnumerable()
+                    .GroupBy(x => x.UserId)
+                    .Select(g => g.OrderByDescending(x => x.Score).First()) 
                     .OrderByDescending(x => x.Score)
                     .Skip(skip)
                     .Take(limit)
-                    .ToList() 
-                    .Select((x, i) => new LeaderboardTableDto
+                    .Select((x, index) => new LeaderboardTableDto
                     {
-                        Rank = skip + i + 1,
+                        Rank = skip + index + 1,
                         Username = x.User?.Username ?? "Unknown",
                         Score = x.Score,
                         XP = x.XP,
@@ -91,13 +96,14 @@ namespace GamePlanBackend.Services.Implementations
                     })
                     .ToList();
 
-                return ResponseData.FoundSuccessResponse(list);
+                return ResponseData.FoundSuccessResponse(leaderboard);
             }
             catch (Exception ex)
             {
                 return ResponseData.ErrorResponse(null, ex.Message);
             }
         }
+
 
 
 
