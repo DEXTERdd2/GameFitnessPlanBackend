@@ -28,8 +28,8 @@ using GamePlanBackend.Domain.Interference.IPaymentService;
 using GamePlanBackend.Infrastructure.Services.PaymentService;
 using GamePlanBackend.Domain.Interference.ISpinRewardService;
 using GamePlanBackend.Infrastructure.Services.SpinRewardService;
-using GamePlanBackend.Services.Implementations;
-using GamePlanBackend.Domain.Interference.ILeaderboardService;
+//using GamePlanBackend.Services.Implementations;
+//using GamePlanBackend.Domain.Interference.ILeaderboardService;
 
 
 
@@ -62,7 +62,7 @@ builder.Services.AddScoped<IUserChecklistProgressService, UserChecklistProgressS
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<IPaidItemsService, PaidItemsService>();
 builder.Services.AddScoped<ISpinRewardService, SpinRewardService>();
-builder.Services.AddScoped<ILeaderboardService, LeaderboardService>();
+//builder.Services.AddScoped<ILeaderboardService, LeaderboardService>();
 
 
 

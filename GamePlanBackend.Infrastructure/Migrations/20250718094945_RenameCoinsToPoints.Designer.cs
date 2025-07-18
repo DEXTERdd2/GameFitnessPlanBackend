@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace GamePlanBackend.Infrastructure.Migrations
 {
     [DbContext(typeof(GamePlanBackendDbContext))]
-    [Migration("20250710085131_AddTb_LeaderboardUserTable")]
-    partial class AddTb_LeaderboardUserTable
+    [Migration("20250718094945_RenameCoinsToPoints")]
+    partial class RenameCoinsToPoints
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -62,39 +62,6 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Tb_Checklists");
-                });
-
-            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_LeaderboardUser", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("LastUpdated")
-                        .HasColumnType("datetime(6)");
-
-                    b.Property<int>("Score")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("Tb_User")
-                        .HasColumnType("int");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Wins")
-                        .HasColumnType("int");
-
-                    b.Property<int>("XP")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Tb_User");
-
-                    b.ToTable("Tb_LeaderboardUsers");
                 });
 
             modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_Payment", b =>
@@ -264,10 +231,22 @@ namespace GamePlanBackend.Infrastructure.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("varchar(150)");
 
+                    b.Property<int>("Hearts")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("LastLifeClaimed")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("LastStreakClaimed")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("int");
 
                     b.Property<string>("ProfileJson")
                         .HasColumnType("longtext");
@@ -278,12 +257,18 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.Property<DateTime?>("ResetCodeExpiry")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int>("StreakCount")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime(6)");
 
                     b.Property<string>("Username")
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)");
+
+                    b.Property<int>("XP")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -317,15 +302,6 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Tb_UserChecklistProgresses");
-                });
-
-            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_LeaderboardUser", b =>
-                {
-                    b.HasOne("GamePlanBackend.Domain.Entities.Tb_User", "User")
-                        .WithMany()
-                        .HasForeignKey("Tb_User");
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_Payment", b =>

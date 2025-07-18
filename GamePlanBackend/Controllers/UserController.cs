@@ -87,7 +87,19 @@ namespace GamePlanBackend.Controllers
             }
         }
 
-
+        [HttpGet("assets/{userId}")]
+        public IActionResult GetUserAssets(int userId)
+        {
+            try
+            {
+                var result = _userService.GetUserAssets(userId);
+                return StatusCode(result.statusCode, result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ResponseData.ErrorResponse("Error fetching user assets", ex.Message));
+            }
+        }
 
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)

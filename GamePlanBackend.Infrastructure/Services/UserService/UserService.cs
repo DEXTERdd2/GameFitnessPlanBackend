@@ -160,6 +160,41 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
             }
         }
 
+        public ResponseModel GetUserAssets(int userId)
+        {
+            try
+            {
+                var user = _context.Tb_Users.FirstOrDefault(x => x.Id == userId);
+                if (user == null)
+                    return ResponseData.NotSuccessResponse("User not found");
+
+                TimeSpan refillTime = TimeSpan.Zero;
+                if (user.LastLifeClaimed.HasValue)
+                {
+                    var nextRefill = user.LastLifeClaimed.Value.AddHours(3);
+                    var remaining = nextRefill - DateTime.UtcNow;
+                    refillTime = remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
+                }
+
+                var dto = new UserAssetsDto
+                {
+                    Username = user.Username ?? "",
+                    Points = user.Points,
+                    Hearts = user.Hearts,
+                    NextHeartRefill = refillTime.ToString(@"hh\:mm\:ss")
+                };
+
+                return ResponseData.GetSuccessResponse(dto, "User assets fetched");
+            }
+            catch (Exception ex)
+            {
+                return ResponseData.ErrorResponse("Error fetching user assets", ex.Message);
+            }
+        }
+
+
+
+
         public ResponseModel Delete(int id)
         {
             try
