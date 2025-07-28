@@ -16,6 +16,9 @@ namespace GamePlanBackend.Infrastructure.Data
         public DbSet<Tb_UserChecklistProgress> Tb_UserChecklistProgresses { get; set; }
         public DbSet<Tb_Payment> Tb_Payments { get; set; }
         public DbSet<Tb_SpinReward> Tb_SpinRewards { get; set; }
+        public DbSet<Tb_BuyQuiz> Tb_BuyQuizzes { get; set; }
+
+
         //public DbSet<Tb_LeaderboardUser> Tb_LeaderboardUsers { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

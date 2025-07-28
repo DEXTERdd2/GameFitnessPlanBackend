@@ -52,7 +52,9 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                 {
                     Username = request.Username,
                     Email = request.Email,
-                    PasswordHash = request.Password, 
+                    PasswordHash = request.Password,
+                    Hearts = 5, 
+                    LastLifeClaimed = DateTime.UtcNow,
                     CreatedAt = DateTime.UtcNow
                 };
 

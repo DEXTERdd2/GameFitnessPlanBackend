@@ -99,6 +99,7 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
             }
         }
 
+
         public ResponseModel GetQuizById(int id)
         {
             try
@@ -127,7 +128,50 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
         }
 
 
+        public ResponseModel BuyQuiz(BuyQuizByPoints dto)
+        {
+            try
+            {
+                var user = _context.Tb_Users.FirstOrDefault(u => u.Id == dto.UserId);
+                if (user == null)
+                    return ResponseData.NotSuccessResponse("User not found");
 
+                var quiz = _context.Tb_Quizzes.FirstOrDefault(q => q.Id == dto.QuizId);
+                if (quiz == null)
+                    return ResponseData.NotSuccessResponse("Quiz not found");
+
+                var alreadyPurchased = _context.Tb_BuyQuizzes
+                    .Any(x => x.UserId == dto.UserId && x.QuizId == dto.QuizId);
+                if (alreadyPurchased)
+                    return ResponseData.NotSuccessResponse("Quiz already purchased");
+
+                if (user.Points < dto.QuizPrice)
+                    return ResponseData.NotSuccessResponse("Not enough points");
+
+                // Deduct points
+                user.Points -= dto.QuizPrice;
+
+                // Save to Tb_BuyQuiz table
+                _context.Tb_BuyQuizzes.Add(new Tb_BuyQuiz
+                {
+                    UserId = dto.UserId,
+                    QuizId = dto.QuizId,
+                    IsCompleted = false,
+                    PurchasedAt = DateTime.UtcNow
+                });
+
+                _context.SaveChanges();
+
+                return ResponseData.GetSuccessResponse(new
+                {
+                    RemainingPoints = user.Points
+                }, "Quiz purchased successfully");
+            }
+            catch (Exception ex)
+            {
+                return ResponseData.ErrorResponse("Error purchasing quiz", ex.Message);
+            }
+        }
 
     }
 }

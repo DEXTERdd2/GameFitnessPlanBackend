@@ -1,4 +1,5 @@
 ﻿using GamePlanBackend.Application.Common.MiddleWare;
+using GamePlanBackend.Application.Common.ResponseType;
 using GamePlanBackend.Application.DTOs.Tb_UserDto;
 using GamePlanBackend.Application.DTOs.Tb_UserDtos;
 using GamePlanBackend.Domain.Interference.IUserService;
@@ -100,6 +101,49 @@ namespace GamePlanBackend.Controllers
                 return StatusCode(500, ResponseData.ErrorResponse("Error fetching user assets", ex.Message));
             }
         }
+
+
+        [HttpPost("deduct-hearts")]
+        public IActionResult DeductHearts([FromBody] DeductHeartsRequest request)
+        {
+            try
+            {
+                var result = _userService.DeductHearts(request);
+                return StatusCode(result.statusCode, result);
+            }
+            catch (Exception ex)
+            {
+                var errorResponse = new ResponseModel
+                {
+                    statusCode = 500,
+                    Message = "Heart deduction failed: " + ex.Message
+                };
+                return StatusCode(500, errorResponse);
+            }
+        }
+
+
+        [HttpGet("points/{userId}")]
+        public IActionResult GetUserPoints(int userId)
+        {
+            try
+            {
+          
+                var response = _userService.GetUserPoints(userId);
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+
+                var errorResponse = new ResponseModel
+                {
+                    statusCode = 500,
+                    Message = "Error occurred in controller" + ex.Message
+                };
+                return StatusCode(500, errorResponse);
+            }
+        }
+
 
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)

@@ -1,8 +1,10 @@
 ﻿using GamePlanBackend.Application.Common.MiddleWare;
 using GamePlanBackend.Application.Common.ResponseType;
+using GamePlanBackend.Application.DTOs.QuizDtos;
 using GamePlanBackend.Application.DTOs.Tb_QuizDtos;
 using GamePlanBackend.Domain.Interference.IQuizService;
 using Microsoft.AspNetCore.Mvc;
+using Stripe;
 
 namespace GamePlanBackend.Controllers
 {
@@ -75,6 +77,20 @@ namespace GamePlanBackend.Controllers
             }
         }
 
+        [HttpPost("buy-by-points")]
+        public IActionResult BuyQuizByPoints([FromBody] BuyQuizByPoints dto)
+        {
+            try
+            {
+                var response = _quizService.BuyQuiz(dto);
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                var errorResponse = ResponseData.ErrorResponse("Error occurred while purchasing quiz", ex.Message);
+                return StatusCode(500, errorResponse);
+            }
+        }
 
     }
 }

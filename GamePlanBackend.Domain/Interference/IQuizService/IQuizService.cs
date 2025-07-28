@@ -1,5 +1,6 @@
 ﻿
 using GamePlanBackend.Application.Common.ResponseType;
+using GamePlanBackend.Application.DTOs.QuizDtos;
 using GamePlanBackend.Application.DTOs.Tb_QuizDtos;
 
 namespace GamePlanBackend.Domain.Interference.IQuizService
@@ -10,5 +11,6 @@ namespace GamePlanBackend.Domain.Interference.IQuizService
         ResponseModel GetAllQuizzes();
         ResponseModel GetQuizzesMeta();
         ResponseModel GetQuizById(int id);
+        ResponseModel BuyQuiz(BuyQuizByPoints dto);
     }
 }

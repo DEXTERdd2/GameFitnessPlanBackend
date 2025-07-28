@@ -26,6 +26,7 @@ namespace GamePlanBackend.Domain.Entities
         public string? AnswerValues { get; set; }
         public string? Questions { get; set; }
         public string? ScoringLogic { get; set; }
+        public int HeartCost { get; set; } = 1;
 
         [ForeignKey("User")]
         public int UserId { get; set; }

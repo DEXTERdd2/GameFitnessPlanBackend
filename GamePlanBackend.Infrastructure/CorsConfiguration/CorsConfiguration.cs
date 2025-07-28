@@ -11,12 +11,13 @@ namespace GamePlanBackend.Infrastructure.CorsConfiguration
             {
                 options.AddPolicy("AllowSpecificOrigin", builder =>
                 {
-                    builder.WithOrigins("https://e771-185-107-56-105.ngrok-free.app" , "http://localhost:3000", "https://game-fitness-frontend-code-gl9j.vercel.app") // your React app's origin
+                    builder.WithOrigins("https://e771-185-107-56-105.ngrok-free.app" , "http://localhost:3000", "https://game-fitness-frontend-code-gl9j.vercel.app", "https://gameplanfitness.netlify.app") // your React app's origin
                            .AllowAnyHeader()
                            .AllowAnyMethod()
                            .AllowCredentials();
                 });
             });
+
 
             return services;
         }

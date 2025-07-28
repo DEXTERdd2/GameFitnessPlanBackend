@@ -169,19 +169,21 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
                     return ResponseData.NotSuccessResponse("User not found");
 
                 TimeSpan refillTime = TimeSpan.Zero;
-                if (user.LastLifeClaimed.HasValue)
+
+                if (user.Hearts < 5 && user.LastLifeClaimed.HasValue)
                 {
-                    var nextRefill = user.LastLifeClaimed.Value.AddHours(3);
+                    var nextRefill = user.LastLifeClaimed.Value.AddMinutes(180); 
                     var remaining = nextRefill - DateTime.UtcNow;
                     refillTime = remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
                 }
+
 
                 var dto = new UserAssetsDto
                 {
                     Username = user.Username ?? "",
                     Points = user.Points,
                     Hearts = user.Hearts,
-                    NextHeartRefill = refillTime.ToString(@"hh\:mm\:ss")
+                    NextRefill = refillTime.ToString(@"hh\:mm\:ss") 
                 };
 
                 return ResponseData.GetSuccessResponse(dto, "User assets fetched");
@@ -191,6 +193,56 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
                 return ResponseData.ErrorResponse("Error fetching user assets", ex.Message);
             }
         }
+
+        public ResponseModel GetUserPoints(int userId)
+        {
+            try
+            {
+                var user = _context.Tb_Users.FirstOrDefault(u => u.Id == userId);
+                if (user == null)
+                    return ResponseData.NotSuccessResponse("User not found.");
+
+                return ResponseData.GetSuccessResponse(new
+                {
+                    Points = user.Points
+                }, "User points fetched successfully.");
+            }
+            catch (Exception ex)
+            {
+                return ResponseData.ErrorResponse("Error fetching user points", ex.Message);
+            }
+        }
+
+
+
+        public ResponseModel DeductHearts(DeductHeartsRequest request)
+        {
+            try
+            {
+                var user = _context.Tb_Users.FirstOrDefault(x => x.Id == request.UserId);
+                if (user == null)
+                    return ResponseData.NotSuccessResponse("User not found");
+
+                // Check if enough hearts are available
+                if (user.Hearts < request.HeartCost)
+                    return ResponseData.NotSuccessResponse("Not enough hearts");
+
+                // Deduct hearts
+                user.Hearts -= request.HeartCost;
+
+                _context.SaveChanges();
+
+                return ResponseData.GetSuccessResponse(new
+                {
+                    RemainingHearts = user.Hearts
+                }, "Hearts deducted");
+            }
+            catch (Exception ex)
+            {
+                return ResponseData.ErrorResponse("Error deducting hearts", ex.Message);
+            }
+        }
+
 
 
 
