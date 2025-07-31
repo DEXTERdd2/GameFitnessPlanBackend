@@ -160,6 +160,9 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.Property<string>("Questions")
                         .HasColumnType("longtext");
 
+                    b.Property<string>("QuizId")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("QuizTitle")
                         .IsRequired()
                         .HasColumnType("longtext");

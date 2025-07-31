@@ -5,6 +5,7 @@ namespace GamePlanBackend.Application.DTOs.Tb_QuizDtos
     public class QuizDto
     {
         public int Id { get; set; }
+        public string QuizId { get; set; } = string.Empty;
         public string QuizTitle { get; set; } = string.Empty;
         public string? Description { get; set; }
         public string? Icon { get; set; }

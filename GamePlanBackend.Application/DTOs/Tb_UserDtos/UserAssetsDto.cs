@@ -11,7 +11,7 @@ namespace GamePlanBackend.Application.DTOs.Tb_UserDtos
         public string Username { get; set; } = string.Empty;
         public int Points { get; set; }
         public int Hearts { get; set; }
-        public string? NextRefill { get; set; }
+        public string? NextRefill { get; set; } = "00:00:00";
 
     }
 }

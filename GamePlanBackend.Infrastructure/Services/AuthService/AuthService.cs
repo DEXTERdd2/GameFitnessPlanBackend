@@ -84,7 +84,7 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                     var payload = GoogleJsonWebSignature.ValidateAsync(request.IdToken,
                         new GoogleJsonWebSignature.ValidationSettings
                         {
-                            Audience = new[] { _config["Google:ClientId"] } // Add in appsettings.json
+                            Audience = new[] { _config["Google:ClientId"] } 
                         }).Result;
 
                     if (payload == null || string.IsNullOrEmpty(payload.Email))

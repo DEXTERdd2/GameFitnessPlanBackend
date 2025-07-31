@@ -92,5 +92,21 @@ namespace GamePlanBackend.Controllers
             }
         }
 
+        [HttpPost("result-points")]
+        public IActionResult ResultsQuizPoints([FromBody] ResultQuizPointsDto dto)
+        {
+            try
+            {
+                var response = _quizService.ResultQuizPoints(dto);
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                var error = ResponseData.ErrorResponse("Error occurred while rewarding points", ex.Message);
+                return StatusCode(500, error);
+            }
+        }
+
+
     }
 }

@@ -1,5 +1,4 @@
-﻿
-using GamePlanBackend.Application.Common.MiddleWare;
+﻿using GamePlanBackend.Application.Common.MiddleWare;
 using GamePlanBackend.Application.Common.ResponseType;
 using GamePlanBackend.Application.DTOs.QuizDtos;
 using GamePlanBackend.Application.DTOs.Tb_QuizDtos;
@@ -25,6 +24,7 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
             {
                 var quiz = new Tb_Quiz
                 {
+                    QuizId=dto.QuizId,
                     QuizTitle = dto.QuizTitle,
                     Description = dto.Description,
                     Icon = dto.Icon,
@@ -56,6 +56,7 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                 var quizzes = _context.Tb_Quizzes.Select(q => new QuizDto
                 {
                     Id = q.Id,
+                    QuizId = q.QuizId ?? string.Empty,
                     QuizTitle = q.QuizTitle,
                     Description = q.Description,
                     Icon = q.Icon,
@@ -84,7 +85,9 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                 var metas = _context.Tb_Quizzes
                     .Select(q => new QuizMetaDto
                     {
-                        Id = q.Id.ToString(),      
+                        Id = q.Id.ToString(),
+
+                        QuizId = q.QuizId ?? string.Empty,
                         Title = q.QuizTitle,
                         Description = q.Description ?? "",
                         Icon = q.Icon ?? ""
@@ -111,6 +114,7 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                 var dto = new QuizMetaDto
                 {
                     Id = quiz.Id.ToString(),
+                    QuizId = quiz.QuizId ?? string.Empty,
                     Title = quiz.QuizTitle,
                     Description = quiz.Description ?? string.Empty,
                     Icon = quiz.Icon ?? string.Empty,
@@ -132,36 +136,42 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
         {
             try
             {
+             
                 var user = _context.Tb_Users.FirstOrDefault(u => u.Id == dto.UserId);
                 if (user == null)
                     return ResponseData.NotSuccessResponse("User not found");
 
-                var quiz = _context.Tb_Quizzes.FirstOrDefault(q => q.Id == dto.QuizId);
+
+                var quiz = _context.Tb_Quizzes.FirstOrDefault(q => q.QuizId == dto.QuizId); 
                 if (quiz == null)
                     return ResponseData.NotSuccessResponse("Quiz not found");
 
+
                 var alreadyPurchased = _context.Tb_BuyQuizzes
-                    .Any(x => x.UserId == dto.UserId && x.QuizId == dto.QuizId);
+                    .Any(x => x.UserId == dto.UserId && x.QuizId == quiz.Id);
                 if (alreadyPurchased)
                     return ResponseData.NotSuccessResponse("Quiz already purchased");
 
+                
                 if (user.Points < dto.QuizPrice)
                     return ResponseData.NotSuccessResponse("Not enough points");
 
-                // Deduct points
+               
                 user.Points -= dto.QuizPrice;
 
-                // Save to Tb_BuyQuiz table
+             
                 _context.Tb_BuyQuizzes.Add(new Tb_BuyQuiz
                 {
                     UserId = dto.UserId,
-                    QuizId = dto.QuizId,
+                    QuizId = quiz.Id,
                     IsCompleted = false,
                     PurchasedAt = DateTime.UtcNow
                 });
 
+             
                 _context.SaveChanges();
 
+                
                 return ResponseData.GetSuccessResponse(new
                 {
                     RemainingPoints = user.Points
@@ -172,6 +182,50 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                 return ResponseData.ErrorResponse("Error purchasing quiz", ex.Message);
             }
         }
+
+
+
+        public ResponseModel ResultQuizPoints(ResultQuizPointsDto dto)
+        {
+            try
+            {
+               
+                var user = _context.Tb_Users.FirstOrDefault(u => u.Id == dto.UserId);
+                if (user == null)
+                    return ResponseData.NotSuccessResponse("User not found");
+
+
+                var quiz = _context.Tb_Quizzes.FirstOrDefault(q => q.QuizId == dto.QuizId);
+                if (quiz == null)
+                    return ResponseData.NotSuccessResponse("Quiz not found");
+
+            
+                //var alreadyPurchased = _context.Tb_BuyQuizzes
+                //    .Any(x => x.UserId == dto.UserId && x.QuizId == quiz.Id);
+                //if (!alreadyPurchased)
+                //    return ResponseData.NotSuccessResponse("Quiz not owned");
+
+              
+                user.Points += dto.PointsToAdd;
+
+                _context.SaveChanges();
+
+               
+                return ResponseData.GetSuccessResponse(new
+                {
+                    UpdatedPoints = user.Points
+                }, "Points added successfully");
+            }
+            catch (Exception ex)
+            {
+                return ResponseData.ErrorResponse("Error rewarding points", ex.Message);
+            }
+        }
+
+
+
+
+
 
     }
 }

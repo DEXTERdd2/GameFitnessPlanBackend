@@ -9,7 +9,7 @@ namespace GamePlanBackend.Application.DTOs.QuizDtos
     public class BuyQuizByPoints
     {
         public int UserId { get; set; }
-        public int QuizId { get; set; } 
+        public string QuizId { get; set; } = string.Empty; 
         public int QuizPrice { get; set; }
     }
 

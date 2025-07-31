@@ -13,6 +13,8 @@ namespace GamePlanBackend.Domain.Entities
         [Key]
         public int Id { get; set; }
 
+        public string? QuizId { get; set; } 
+
         [Required]
         public string QuizTitle { get; set; } = string.Empty;
 

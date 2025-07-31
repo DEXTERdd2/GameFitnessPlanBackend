@@ -78,7 +78,6 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
                     if (user.PasswordHash != request.EmailPassword)
                         return ResponseData.NotSuccessResponse("Incorrect email password.");
 
-
                     user.Email = request.NewEmail;
                 }
 
@@ -160,6 +159,7 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
             }
         }
 
+
         public ResponseModel GetUserAssets(int userId)
         {
             try
@@ -168,23 +168,72 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
                 if (user == null)
                     return ResponseData.NotSuccessResponse("User not found");
 
-                TimeSpan refillTime = TimeSpan.Zero;
+                TimeSpan? refillTime = null;
 
-                if (user.Hearts < 5 && user.LastLifeClaimed.HasValue)
+
+                if (user.Hearts < 5)
                 {
-                    var nextRefill = user.LastLifeClaimed.Value.AddMinutes(180); 
-                    var remaining = nextRefill - DateTime.UtcNow;
-                    refillTime = remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
+                    
+                    int missingHearts = 5 - user.Hearts;
+                    if (!user.LastLifeClaimed.HasValue)
+                    {
+                       
+                        user.LastLifeClaimed = DateTime.UtcNow;
+                        _context.SaveChanges(); 
+
+                        
+                        refillTime = TimeSpan.FromHours(3 * missingHearts);
+                    }
+                    else
+                    {
+                       
+                        var initialRefillTime = TimeSpan.FromHours(3 * missingHearts); 
+
+                        var timeElapsed = DateTime.UtcNow - user.LastLifeClaimed.Value;
+                       
+                        var remainingTime = initialRefillTime - timeElapsed;
+
+                        if (remainingTime > TimeSpan.Zero)
+                        {
+                            refillTime = remainingTime; 
+                        }
+                        else
+                        {
+                           
+                            user.Hearts += 1;
+                            user.LastLifeClaimed = DateTime.UtcNow; 
+                            _context.SaveChanges(); 
+
+                            
+                            if (user.Hearts == 5)
+                            {
+                                refillTime = TimeSpan.Zero; 
+                            }
+                            else
+                            {
+                               
+                                refillTime = TimeSpan.FromHours(3 * (5 - user.Hearts)); 
+                            }
+                        }
+                    }
+                }
+                else if (user.Hearts == 5)
+                {
+                    refillTime = TimeSpan.Zero;
                 }
 
-
+              
                 var dto = new UserAssetsDto
                 {
                     Username = user.Username ?? "",
                     Points = user.Points,
                     Hearts = user.Hearts,
-                    NextRefill = refillTime.ToString(@"hh\:mm\:ss") 
+                  
+                    NextRefill = refillTime.HasValue ? refillTime.Value.ToString(@"hh\:mm\:ss") : "00:00:00"
                 };
+
+             
+                _context.SaveChanges();
 
                 return ResponseData.GetSuccessResponse(dto, "User assets fetched");
             }
@@ -193,6 +242,8 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
                 return ResponseData.ErrorResponse("Error fetching user assets", ex.Message);
             }
         }
+
+
 
         public ResponseModel GetUserPoints(int userId)
         {
