@@ -48,13 +48,12 @@ namespace GamePlanBackend.Controllers
                 return StatusCode(500, ResponseData.ErrorResponse("Failed to fetch quizzes", ex.Message));
             }
         }
-
         [HttpGet("quizzesmeta")]
-        public IActionResult GetQuizzesMeta()
+        public IActionResult GetQuizzesMeta([FromQuery] int? userId, [FromQuery] string category = "")
         {
             try
             {
-                var result = _quizService.GetQuizzesMeta();
+                var result = _quizService.GetQuizzesMeta(userId, category);
                 return StatusCode(result.statusCode, result);
             }
             catch (Exception ex)
@@ -62,6 +61,7 @@ namespace GamePlanBackend.Controllers
                 return StatusCode(500, ResponseData.ErrorResponse("Internal server error", ex.Message));
             }
         }
+
 
         [HttpGet("meta-with-questions/{id}")]
         public IActionResult GetQuizMetaWithQuestions(int id)

@@ -157,6 +157,9 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.Property<string>("Icon")
                         .HasColumnType("longtext");
 
+                    b.Property<bool>("IsRecommended")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("Questions")
                         .HasColumnType("longtext");
 

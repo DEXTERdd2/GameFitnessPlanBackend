@@ -7,7 +7,7 @@ namespace GamePlanBackend.Infrastructure.Auth.JWT
 {
     public class JwtTokenHelper
     {
-        public static string GenerateToken(string name, string email, string secretKey)
+        public static string GenerateToken(string name, string email, int userId, string secretKey)
         {
             if (string.IsNullOrWhiteSpace(secretKey) || Encoding.UTF8.GetByteCount(secretKey) < 16)
                 throw new ArgumentException("Secret key is invalid. Minimum 16 characters.");
@@ -18,7 +18,8 @@ namespace GamePlanBackend.Infrastructure.Auth.JWT
             {
                 new Claim(ClaimTypes.Name, name),
                 new Claim(ClaimTypes.Email, email),
-                new Claim("AppName", "GamePlanBackend")
+                new Claim("AppName", "GamePlanBackend"),
+                new Claim(ClaimTypes.NameIdentifier, userId.ToString())
             };
 
             var tokenDescriptor = new SecurityTokenDescriptor

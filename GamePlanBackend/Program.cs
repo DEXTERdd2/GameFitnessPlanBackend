@@ -67,7 +67,7 @@ builder.Services.AddScoped<ISpinRewardService, SpinRewardService>();
 
 
 
-
+builder.Services.AddHttpContextAccessor();
 // ? Swagger setup (if needed)
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>

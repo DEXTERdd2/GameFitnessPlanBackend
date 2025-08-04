@@ -106,7 +106,7 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                         _context.SaveChanges();
                     }
 
-                    string token = JwtTokenHelper.GenerateToken(user.Username ?? "", user.Email ?? "", _config["Jwt:SecretKey"]);
+                    string token = JwtTokenHelper.GenerateToken(user.Username ?? "", user.Email ?? "", user.Id, _config["Jwt:SecretKey"]);
 
                     var response = new LoginResponse
                     {
@@ -198,7 +198,7 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                     throw new ArgumentException("Secret key is invalid. Minimum 16 characters.");
                 }
 
-                string token = JwtTokenHelper.GenerateToken(user.Username ?? "", user.Email ?? "", secretKey);
+                string token = JwtTokenHelper.GenerateToken(user.Username ?? "", user.Email ?? "", user.Id, secretKey);
 
               
 

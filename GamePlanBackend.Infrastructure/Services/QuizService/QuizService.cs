@@ -1,10 +1,12 @@
-﻿using GamePlanBackend.Application.Common.MiddleWare;
+﻿using System.Security.Claims;
+using GamePlanBackend.Application.Common.MiddleWare;
 using GamePlanBackend.Application.Common.ResponseType;
 using GamePlanBackend.Application.DTOs.QuizDtos;
 using GamePlanBackend.Application.DTOs.Tb_QuizDtos;
 using GamePlanBackend.Domain.Entities;
 using GamePlanBackend.Domain.Interference.IQuizService;
 using GamePlanBackend.Infrastructure.Data;
+using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
 
 namespace GamePlanBackend.Infrastructure.Services.QuizService
@@ -12,10 +14,12 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
     public class QuizService : IQuizService
     {
         private readonly GamePlanBackendDbContext _context;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public QuizService(GamePlanBackendDbContext context)
+        public QuizService(GamePlanBackendDbContext context, IHttpContextAccessor httpContextAccessor)
         {
             _context = context;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public ResponseModel AddQuiz(QuizDto dto)
@@ -78,19 +82,58 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
             }
         }
 
-        public ResponseModel GetQuizzesMeta()
+
+
+        public ResponseModel GetQuizzesMeta(int? userId = null, string category = "")
         {
             try
             {
-                var metas = _context.Tb_Quizzes
+                bool IsRecommended = false;
+                if (userId == null)
+                {
+                    var userIdClaim = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                    if (userIdClaim == null)
+                    {
+                        return ResponseData.ErrorResponse("User not authenticated", "User authentication failed.");
+                    }
+                    userId = int.Parse(userIdClaim);
+                }
+
+                IQueryable<Tb_Quiz> query = _context.Tb_Quizzes;
+
+
+                if (category == "MyQuizzes")
+                {
+
+                    query = query.Where(q => _context.Tb_BuyQuizzes
+                                                 .Any(bq => bq.UserId == userId && bq.QuizId == q.Id));
+                }
+                else if (category == "PaidQuizzes")
+                {
+
+                    query = query.Where(q => q.HeartCost == 0 && !_context.Tb_BuyQuizzes
+                                                 .Any(bq => bq.UserId == userId && bq.QuizId == q.Id));
+                }
+                else if (category == "RecommendedQuizzes")
+                {
+                   
+                    query = query.Where(q => q.IsRecommended == true);
+                }
+                else if (category == "FreeQuizzes")
+                {
+                    
+                    query = query.Where(q => q.HeartCost > 0);
+                }
+
+                var metas = query
                     .Select(q => new QuizMetaDto
                     {
                         Id = q.Id.ToString(),
-
                         QuizId = q.QuizId ?? string.Empty,
                         Title = q.QuizTitle,
                         Description = q.Description ?? "",
-                        Icon = q.Icon ?? ""
+                        Icon = q.Icon ?? "",
+                        HeartCost = q.HeartCost,
                     })
                     .ToList();
 
@@ -101,6 +144,44 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                 return ResponseData.ErrorResponse("Failed to fetch quiz metas", ex.Message);
             }
         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        //public ResponseModel GetQuizzesMeta()
+        //{
+        //    try
+        //    {
+        //        var metas = _context.Tb_Quizzes
+        //            .Select(q => new QuizMetaDto
+        //            {
+        //                Id = q.Id.ToString(),
+
+        //                QuizId = q.QuizId ?? string.Empty,
+        //                Title = q.QuizTitle,
+        //                Description = q.Description ?? "",
+        //                Icon = q.Icon ?? ""
+        //            })
+        //            .ToList();
+
+        //        return ResponseData.GetSuccessResponse(metas, "Quizzes meta data fetched.");
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return ResponseData.ErrorResponse("Failed to fetch quiz metas", ex.Message);
+        //    }
+        //}
 
 
         public ResponseModel GetQuizById(int id)

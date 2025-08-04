@@ -26,6 +26,7 @@ namespace GamePlanBackend.Domain.Entities
         public string? Archetypes { get; set; }
         public string? AnswerOptions { get; set; }
         public string? AnswerValues { get; set; }
+        public bool IsRecommended { get; set; } = false; 
         public string? Questions { get; set; }
         public string? ScoringLogic { get; set; }
         public int HeartCost { get; set; } = 1;
