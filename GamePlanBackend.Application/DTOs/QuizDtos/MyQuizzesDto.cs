@@ -11,5 +11,6 @@ namespace GamePlanBackend.Application.DTOs.QuizDtos
         public string Slug { get; set; } = string.Empty;
         public int Progress { get; set; } = 0;
         public string Color { get; set; } = string.Empty;
+        public int? noq { get; set; }
     }
 }

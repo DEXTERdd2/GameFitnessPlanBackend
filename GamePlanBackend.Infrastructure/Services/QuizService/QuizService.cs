@@ -146,7 +146,8 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                             title = q.QuizTitle,
                             description = q.Description ?? "",
                             progress = q.Progress ?? 0,
-                            color = q.Color ?? ""
+                            color = q.Color ?? "",
+                            noq= q.NOQ ?? 0
                         }).ToList();
                         break;
 

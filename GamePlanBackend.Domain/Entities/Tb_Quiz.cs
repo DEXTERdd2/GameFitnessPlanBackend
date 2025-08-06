@@ -35,6 +35,7 @@ namespace GamePlanBackend.Domain.Entities
         public string? Color { get; set; }
         public int? Progress { get; set; } = 0; 
         public bool Locked { get; set; }
+        public int? NOQ { get; set; } // Number of Questions
 
         [ForeignKey("User")]
         public int UserId { get; set; }

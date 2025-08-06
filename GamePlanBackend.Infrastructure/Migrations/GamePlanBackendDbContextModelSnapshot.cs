@@ -169,6 +169,9 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.Property<bool>("Locked")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<int?>("NOQ")
+                        .HasColumnType("int");
+
                     b.Property<string>("Price")
                         .HasColumnType("longtext");
 
