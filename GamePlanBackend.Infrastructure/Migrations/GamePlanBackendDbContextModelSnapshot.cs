@@ -39,6 +39,9 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.Property<int>("QuizId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Status")
+                        .HasColumnType("longtext");
+
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
@@ -145,6 +148,9 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.Property<string>("Archetypes")
                         .HasColumnType("longtext");
 
+                    b.Property<string>("Color")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("Description")
                         .HasColumnType("longtext");
 
@@ -160,6 +166,15 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.Property<bool>("IsRecommended")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<bool>("Locked")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Price")
+                        .HasColumnType("longtext");
+
+                    b.Property<int?>("Progress")
+                        .HasColumnType("int");
+
                     b.Property<string>("Questions")
                         .HasColumnType("longtext");
 
@@ -174,6 +189,9 @@ namespace GamePlanBackend.Infrastructure.Migrations
                         .HasColumnType("longtext");
 
                     b.Property<string>("ScoringLogic")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Tag")
                         .HasColumnType("longtext");
 
                     b.Property<int>("UserId")

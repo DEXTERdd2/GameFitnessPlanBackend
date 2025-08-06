@@ -21,6 +21,8 @@ namespace GamePlanBackend.Domain.Entities
 
         public bool IsCompleted { get; set; } = false;
 
+        public string? Status { get; set; }
+
         public DateTime PurchasedAt { get; set; } = DateTime.UtcNow;
 
         public virtual Tb_User? User { get; set; }

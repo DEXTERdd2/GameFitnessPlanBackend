@@ -9,12 +9,11 @@ namespace GamePlanBackend.Application.DTOs.QuizDtos
 {
     public class QuizMetaDto
     {
-        public string Id { get; set; } = string.Empty; 
+        public string? Id { get; set; }
         public string QuizId { get; set; } = string.Empty;
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string Icon { get; set; } = string.Empty;
-        public int HeartCost { get; set; } = 1;
         public List<QuestionDto> Questions { get; set; } = new List<QuestionDto>(); 
 
     }

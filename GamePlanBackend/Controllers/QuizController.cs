@@ -63,12 +63,12 @@ namespace GamePlanBackend.Controllers
         }
 
 
-        [HttpGet("meta-with-questions/{id}")]
-        public IActionResult GetQuizMetaWithQuestions(int id)
+        [HttpGet("meta-with-questions")]
+        public IActionResult GetQuizMetaWithQuestions(string quizId)
         {
             try
             {
-                var result = _quizService.GetQuizById(id);
+                var result = _quizService.GetQuizQuestionsById(quizId);
                 return StatusCode(result.statusCode, result);
             }
             catch (Exception ex)
@@ -91,6 +91,28 @@ namespace GamePlanBackend.Controllers
                 return StatusCode(500, errorResponse);
             }
         }
+
+
+        [HttpPost("buy-by-stripe")]
+        public IActionResult BuyQuizByStripe([FromBody] BuyQuizByStripeDto dto)
+        {
+            try
+            {
+                var response = _quizService.BuyQuizbystripe(dto);
+                return StatusCode(response.statusCode, response);
+            }
+            catch (Exception ex)
+            {
+                var errorResponse = new ResponseModel
+                {
+                    statusCode = 500,
+                    Message = "Error: " + ex.Message,
+                    IsError = true
+                };
+                return StatusCode(500, errorResponse);
+            }
+        }
+
 
         [HttpPost("result-points")]
         public IActionResult ResultsQuizPoints([FromBody] ResultQuizPointsDto dto)
