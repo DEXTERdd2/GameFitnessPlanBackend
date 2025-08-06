@@ -55,6 +55,8 @@ namespace GamePlanBackend.Controllers
             }
         }
 
+
+
         [HttpPost("reset-password")]
         public IActionResult ResetPassword([FromForm] ResetPasswordDto request)
         {

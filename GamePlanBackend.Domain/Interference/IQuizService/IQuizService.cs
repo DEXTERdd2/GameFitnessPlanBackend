@@ -9,8 +9,9 @@ namespace GamePlanBackend.Domain.Interference.IQuizService
         ResponseModel AddQuiz(QuizDto dto);
         ResponseModel GetAllQuizzes();
         ResponseModel GetQuizzesMeta(int? userId = null, string category = "");
-        ResponseModel GetQuizById(int id);
+        ResponseModel GetQuizQuestionsById(string quizId);
         ResponseModel BuyQuiz(BuyQuizByPoints dto);
+        ResponseModel BuyQuizbystripe(BuyQuizByStripeDto dto);
         ResponseModel ResultQuizPoints(ResultQuizPointsDto dto);
     }
 }

@@ -266,6 +266,7 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
 
 
 
+
         public ResponseModel DeductHearts(DeductHeartsRequest request)
         {
             try
@@ -274,15 +275,20 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
                 if (user == null)
                     return ResponseData.NotSuccessResponse("User not found");
 
-                // Check if enough hearts are available
+         
                 if (user.Hearts < request.HeartCost)
                     return ResponseData.NotSuccessResponse("Not enough hearts");
 
-                // Deduct hearts
+               
                 user.Hearts -= request.HeartCost;
 
+               
+                user.LastLifeClaimed = DateTime.UtcNow;
+
+            
                 _context.SaveChanges();
 
+       
                 return ResponseData.GetSuccessResponse(new
                 {
                     RemainingHearts = user.Hearts
@@ -293,8 +299,6 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
                 return ResponseData.ErrorResponse("Error deducting hearts", ex.Message);
             }
         }
-
-
 
 
 
