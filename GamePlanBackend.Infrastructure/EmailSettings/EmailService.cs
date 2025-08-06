@@ -20,6 +20,7 @@ namespace GamePlanBackend.Infrastructure.EmailSettings
         {
             try
             {
+
                 if (string.IsNullOrWhiteSpace(to))
                     return ResponseData.NotSuccessResponse("Recipient email is missing.");
 
