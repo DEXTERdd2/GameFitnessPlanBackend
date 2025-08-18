@@ -210,7 +210,12 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                     Token = token,
                     CreatedAt = user.CreatedAt                   
                 };
-
+                var responseMessage = new ResponseModel
+                {
+                    Message = "Login successful.",
+                    Success = true,
+                    statusCode = 200,
+                };
                 return ResponseData.GetSuccessResponse(loginResponse, "Login successful.");
             }
             catch (Exception ex)
