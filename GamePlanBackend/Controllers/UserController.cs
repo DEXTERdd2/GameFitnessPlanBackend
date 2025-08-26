@@ -3,12 +3,14 @@ using GamePlanBackend.Application.Common.ResponseType;
 using GamePlanBackend.Application.DTOs.Tb_UserDto;
 using GamePlanBackend.Application.DTOs.Tb_UserDtos;
 using GamePlanBackend.Domain.Interference.IUserService;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GamePlanBackend.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    //[Authorize]
     public class UserController : ControllerBase
     {
         private readonly IUserService _userService;

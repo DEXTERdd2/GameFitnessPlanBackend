@@ -7,12 +7,18 @@ namespace GamePlanBackend.Infrastructure.Auth.JWT
 {
     public class JwtTokenHelper
     {
-        public static string GenerateToken(string name, string email, int userId, string secretKey)
+        public static string GenerateToken(
+            string name,
+            string email,
+            int userId,
+            JWTSettings settings 
+        )
         {
-            if (string.IsNullOrWhiteSpace(secretKey) || Encoding.UTF8.GetByteCount(secretKey) < 16)
+            if (string.IsNullOrWhiteSpace(settings.SecretKey) || Encoding.UTF8.GetByteCount(settings.SecretKey) < 16)
                 throw new ArgumentException("Secret key is invalid. Minimum 16 characters.");
 
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey));
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(settings.SecretKey));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
             var claims = new List<Claim>
             {
@@ -25,22 +31,23 @@ namespace GamePlanBackend.Infrastructure.Auth.JWT
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(claims),
-                Expires = DateTime.UtcNow.AddHours(1),
-                SigningCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256Signature)
+                Issuer = settings.Issuer,
+                Audience = settings.Audience,
+                NotBefore = DateTime.UtcNow,
+                Expires = DateTime.UtcNow.AddMinutes(settings.AuthTokenDurationInMinutes),
+                SigningCredentials = creds
             };
 
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var token = tokenHandler.CreateToken(tokenDescriptor);
-            return tokenHandler.WriteToken(token);
+            var handler = new JwtSecurityTokenHandler();
+            var token = handler.CreateToken(tokenDescriptor);
+            return handler.WriteToken(token);
         }
 
         public static IDictionary<string, string> DecodeToken(string token)
         {
             var handler = new JwtSecurityTokenHandler();
-            var jwtToken = handler.ReadToken(token) as JwtSecurityToken;
-
-            if (jwtToken == null)
-                throw new ArgumentException("Invalid token.");
+            var jwtToken = handler.ReadToken(token) as JwtSecurityToken
+                ?? throw new ArgumentException("Invalid token.");
 
             return jwtToken.Claims.ToDictionary(c => c.Type, c => c.Value);
         }

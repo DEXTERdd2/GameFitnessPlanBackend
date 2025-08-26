@@ -17,6 +17,11 @@ namespace GamePlanBackend.Infrastructure.Data
         public DbSet<Tb_Payment> Tb_Payments { get; set; }
         public DbSet<Tb_SpinReward> Tb_SpinRewards { get; set; }
         public DbSet<Tb_BuyQuiz> Tb_BuyQuizzes { get; set; }
+        public DbSet<Tb_Lootbox> Tb_Lootboxes { get; set; }
+        public DbSet<Tb_LootboxOpenLog> Tb_LootboxOpenLogs { get; set; }
+        public DbSet<Tb_ItemCategory> ItemCategories { get; set; }
+        public DbSet<Tb_ItemRarity> ItemRarities { get; set; }
+        public DbSet<Tb_ShopItem> ShopItems { get; set; }
 
 
         //public DbSet<Tb_LeaderboardUser> Tb_LeaderboardUsers { get; set; }

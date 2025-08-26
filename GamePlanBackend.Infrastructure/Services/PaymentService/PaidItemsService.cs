@@ -25,7 +25,7 @@ namespace GamePlanBackend.Infrastructure.Services.PaymentService
                     .Select(p => new PaidItemDto
                     {
                         ChecklistName = p.ChecklistName,
-                        ToolName = p.ToolName,
+                        ToolName = p.ProductName,
                         Price = p.Price,
                         CreatedAt = p.CreatedAt ?? DateTime.UtcNow
                     }).ToList();

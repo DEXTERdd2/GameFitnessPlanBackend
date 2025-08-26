@@ -93,6 +93,163 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.ToTable("Tb_Checklists");
                 });
 
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_ItemCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ItemCategories");
+                });
+
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_ItemRarity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ItemRarities");
+                });
+
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_Lootbox", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("varchar(400)");
+
+                    b.Property<int>("Emotes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FixedRewardsJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Icon")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("ItemCategory")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ItemRarity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Outfits")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PowerUps")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PriceCoins")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PriceUsd")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<string>("RulesJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("Skins")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Tb_Lootboxes");
+                });
+
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_LootboxOpenLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DebugJson")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("LootboxCode")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime>("OpenedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("PaidWithPoints")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int?>("PaymentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PointsSpent")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RewardsJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<decimal>("UsdPaid")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaymentId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Tb_LootboxOpenLogs");
+                });
+
             modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_Payment", b =>
                 {
                     b.Property<int>("Id")
@@ -114,11 +271,11 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(65,30)");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
+                    b.Property<string>("ProductName")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("ToolName")
+                    b.Property<string>("Status")
+                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<int>("UserId")
@@ -163,6 +320,12 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.Property<string>("Icon")
                         .HasColumnType("longtext");
 
+                    b.Property<bool>("IsFreeQuiz")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsPaidQuiz")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<bool>("IsRecommended")
                         .HasColumnType("tinyint(1)");
 
@@ -186,6 +349,9 @@ namespace GamePlanBackend.Infrastructure.Migrations
 
                     b.Property<string>("QuizTitle")
                         .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("QuizType")
                         .HasColumnType("longtext");
 
                     b.Property<string>("ResultData")
@@ -236,6 +402,57 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.ToTable("Tb_QuizResults");
                 });
 
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_ShopItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Coins")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("DiscountPercent")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("RarityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("RarityId");
+
+                    b.ToTable("ShopItems");
+                });
+
             modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_SpinReward", b =>
                 {
                     b.Property<int>("Id")
@@ -282,6 +499,9 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.Property<DateTime?>("DateOfBirth")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<DateTime?>("DoubleXpActiveUntil")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -315,6 +535,9 @@ namespace GamePlanBackend.Infrastructure.Migrations
 
                     b.Property<int>("StreakCount")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("UnlimitedLivesUntil")
+                        .HasColumnType("datetime(6)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime(6)");
@@ -379,6 +602,23 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_LootboxOpenLog", b =>
+                {
+                    b.HasOne("GamePlanBackend.Domain.Entities.Tb_Payment", "Payment")
+                        .WithMany()
+                        .HasForeignKey("PaymentId");
+
+                    b.HasOne("GamePlanBackend.Domain.Entities.Tb_User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Payment");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_Payment", b =>
                 {
                     b.HasOne("GamePlanBackend.Domain.Entities.Tb_User", "User")
@@ -410,6 +650,25 @@ namespace GamePlanBackend.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_ShopItem", b =>
+                {
+                    b.HasOne("GamePlanBackend.Domain.Entities.Tb_ItemCategory", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GamePlanBackend.Domain.Entities.Tb_ItemRarity", "Rarity")
+                        .WithMany()
+                        .HasForeignKey("RarityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Rarity");
                 });
 
             modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_SpinReward", b =>

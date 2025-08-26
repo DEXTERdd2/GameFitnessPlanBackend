@@ -160,6 +160,9 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
         }
 
 
+
+
+
         public ResponseModel GetUserAssets(int userId)
         {
             try
@@ -170,18 +173,21 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
 
                 TimeSpan? refillTime = null;
 
+              
+                int maxHearts = 3;
 
-                if (user.Hearts < 5)
+                if (user.Hearts < maxHearts)
                 {
-                    
-                    int missingHearts = 5 - user.Hearts;
+                  
+                    int missingHearts = maxHearts - user.Hearts;
+
                     if (!user.LastLifeClaimed.HasValue)
                     {
-                       
-                        user.LastLifeClaimed = DateTime.UtcNow;
-                        _context.SaveChanges(); 
-
                         
+                        user.LastLifeClaimed = DateTime.UtcNow;
+                        _context.SaveChanges();
+
+                      
                         refillTime = TimeSpan.FromHours(3 * missingHearts);
                     }
                     else
@@ -189,36 +195,40 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
                        
                         var initialRefillTime = TimeSpan.FromHours(3 * missingHearts); 
 
+                        
                         var timeElapsed = DateTime.UtcNow - user.LastLifeClaimed.Value;
+
                        
                         var remainingTime = initialRefillTime - timeElapsed;
 
                         if (remainingTime > TimeSpan.Zero)
                         {
-                            refillTime = remainingTime; 
+                           
+                            refillTime = remainingTime;
                         }
                         else
                         {
-                           
-                            user.Hearts += 1;
-                            user.LastLifeClaimed = DateTime.UtcNow; 
-                            _context.SaveChanges(); 
-
                             
-                            if (user.Hearts == 5)
+                            user.Hearts += 1;
+                            user.LastLifeClaimed = DateTime.UtcNow;
+                            _context.SaveChanges();
+
+                           
+                            if (user.Hearts == maxHearts)
                             {
-                                refillTime = TimeSpan.Zero; 
+                                refillTime = TimeSpan.Zero;
                             }
                             else
                             {
-                               
-                                refillTime = TimeSpan.FromHours(3 * (5 - user.Hearts)); 
+                                
+                                refillTime = TimeSpan.FromHours(3 * (maxHearts - user.Hearts)); 
                             }
                         }
                     }
                 }
-                else if (user.Hearts == 5)
+                else if (user.Hearts == maxHearts)
                 {
+                 
                     refillTime = TimeSpan.Zero;
                 }
 
@@ -228,11 +238,11 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
                     Username = user.Username ?? "",
                     Points = user.Points,
                     Hearts = user.Hearts,
-                  
+                    
                     NextRefill = refillTime.HasValue ? refillTime.Value.ToString(@"hh\:mm\:ss") : "00:00:00"
                 };
 
-             
+               
                 _context.SaveChanges();
 
                 return ResponseData.GetSuccessResponse(dto, "User assets fetched");
@@ -242,6 +252,11 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
                 return ResponseData.ErrorResponse("Error fetching user assets", ex.Message);
             }
         }
+
+
+
+
+
 
 
 
@@ -266,29 +281,43 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
 
 
 
-
         public ResponseModel DeductHearts(DeductHeartsRequest request)
         {
             try
             {
                 var user = _context.Tb_Users.FirstOrDefault(x => x.Id == request.UserId);
-                if (user == null)
-                    return ResponseData.NotSuccessResponse("User not found");
+                if (user == null) return ResponseData.NotSuccessResponse("User not found");
 
-         
+                var now = DateTime.UtcNow;
+
+            
+                if (user.UnlimitedLivesUntil.HasValue && user.UnlimitedLivesUntil <= now)
+                {
+                    
+                    user.UnlimitedLivesUntil = null;
+                    _context.SaveChanges();
+                }
+
+             
+                if (user.UnlimitedLivesUntil.HasValue && user.UnlimitedLivesUntil > now)
+                {
+                    return ResponseData.GetSuccessResponse(new
+                    {
+                        RemainingHearts = user.Hearts,
+                        NoLifeConsumed = true,
+                        Reason = "Quiz Frenzy active",
+                        ExpiresAt = user.UnlimitedLivesUntil
+                    }, "No lives consumed (Quiz Frenzy active)");
+                }
+
+              
                 if (user.Hearts < request.HeartCost)
                     return ResponseData.NotSuccessResponse("Not enough hearts");
 
-               
                 user.Hearts -= request.HeartCost;
-
-               
                 user.LastLifeClaimed = DateTime.UtcNow;
 
-            
                 _context.SaveChanges();
-
-       
                 return ResponseData.GetSuccessResponse(new
                 {
                     RemainingHearts = user.Hearts
@@ -299,6 +328,41 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
                 return ResponseData.ErrorResponse("Error deducting hearts", ex.Message);
             }
         }
+
+
+
+        //public ResponseModel DeductHearts(DeductHeartsRequest request)
+        //{
+        //    try
+        //    {
+        //        var user = _context.Tb_Users.FirstOrDefault(x => x.Id == request.UserId);
+        //        if (user == null)
+        //            return ResponseData.NotSuccessResponse("User not found");
+
+
+        //        if (user.Hearts < request.HeartCost)
+        //            return ResponseData.NotSuccessResponse("Not enough hearts");
+
+
+        //        user.Hearts -= request.HeartCost;
+
+
+        //        user.LastLifeClaimed = DateTime.UtcNow;
+
+
+        //        _context.SaveChanges();
+
+
+        //        return ResponseData.GetSuccessResponse(new
+        //        {
+        //            RemainingHearts = user.Hearts
+        //        }, "Hearts deducted");
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return ResponseData.ErrorResponse("Error deducting hearts", ex.Message);
+        //    }
+        //}
 
 
 

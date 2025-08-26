@@ -29,13 +29,16 @@ namespace GamePlanBackend.Domain.Entities
         public bool IsRecommended { get; set; } = false; 
         public string? Questions { get; set; }
         public string? ScoringLogic { get; set; }
+        public string?  QuizType { get; set; }
         public int HeartCost { get; set; } = 1;
         public string? Price { get; set; }
         public string? Tag { get; set; }
         public string? Color { get; set; }
         public int? Progress { get; set; } = 0; 
         public bool Locked { get; set; }
-        public int? NOQ { get; set; } // Number of Questions
+        public bool IsFreeQuiz { get; set; } = false;
+        public bool IsPaidQuiz { get; set; } = false; 
+        public int? NOQ { get; set; } 
 
         [ForeignKey("User")]
         public int UserId { get; set; }

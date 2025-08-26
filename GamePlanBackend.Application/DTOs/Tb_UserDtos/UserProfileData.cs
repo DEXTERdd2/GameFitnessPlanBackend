@@ -18,5 +18,6 @@ namespace GamePlanBackend.Application.DTOs.Tb_UserDtos
         public Inventory Inventory { get; set; } = new();
         public Stats Stats { get; set; } = new();
         public BehaviorDetail BehaviorDetail { get; set; } = new();
+       
     }
 }

@@ -3,6 +3,7 @@ using GamePlanBackend.Application.Common.ResponseType;
 using GamePlanBackend.Application.DTOs.QuizDtos;
 using GamePlanBackend.Application.DTOs.Tb_QuizDtos;
 using GamePlanBackend.Domain.Interference.IQuizService;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Stripe;
 
@@ -10,6 +11,7 @@ namespace GamePlanBackend.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    //[Authorize]
     public class QuizController : ControllerBase
     {
         private readonly IQuizService _quizService;

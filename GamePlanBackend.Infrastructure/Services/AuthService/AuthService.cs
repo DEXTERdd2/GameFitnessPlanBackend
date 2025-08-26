@@ -8,6 +8,7 @@ using GamePlanBackend.Infrastructure.Data;
 using Google.Apis.Auth;
 using Microsoft.Extensions.Configuration;
 
+
 namespace GamePlanBackend.Infrastructure.Services.AuthService
 {
     public class AuthService : IAuthService
@@ -52,8 +53,7 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                 {
                     Username = request.Username,
                     Email = request.Email,
-                    PasswordHash = request.Password,
-                    Hearts = 5, 
+                    PasswordHash = request.Password,                   
                     LastLifeClaimed = DateTime.UtcNow,
                     CreatedAt = DateTime.UtcNow
                 };
@@ -84,7 +84,7 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                     var payload = GoogleJsonWebSignature.ValidateAsync(request.IdToken,
                         new GoogleJsonWebSignature.ValidationSettings
                         {
-                            Audience = new[] { _config["Google:ClientId"] } 
+                            Audience = new[] { _config["Google:ClientId"] }
                         }).Result;
 
                     if (payload == null || string.IsNullOrEmpty(payload.Email))
@@ -106,15 +106,32 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                         _context.SaveChanges();
                     }
 
-                    string token = JwtTokenHelper.GenerateToken(user.Username ?? "", user.Email ?? "", user.Id, _config["Jwt:SecretKey"]);
+                    var jwtSettings = _config.GetSection("Jwt").Get<JWTSettings>();
+                    if (jwtSettings == null)
+                    {
+                        return ResponseData.ErrorResponse("OAuth login failed", "JWT settings are not configured properly.");
+                    }
+
+                   
+                    if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey) || jwtSettings.SecretKey.Length < 16)
+                    {
+                        return ResponseData.ErrorResponse("OAuth login failed", "JWT secret key is invalid.");
+                    }
+
+                    string token = JwtTokenHelper.GenerateToken(
+                        user.Username ?? "",
+                        user.Email ?? "",
+                        user.Id,
+                        jwtSettings
+                    );
 
                     var response = new LoginResponse
                     {
                         Id = user.Id.ToString(),
                         Name = user.Username ?? "",
-                        Email = user.Email ?? "",
-                        Token = token,
-                        CreatedAt = user.CreatedAt
+                        Email = user.Email ?? "",                      
+                        CreatedAt = user.CreatedAt,
+                        Token = token
                     };
 
                     return ResponseData.GetSuccessResponse(response, "OAuth login successful.");
@@ -198,17 +215,32 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                     throw new ArgumentException("Secret key is invalid. Minimum 16 characters.");
                 }
 
-                string token = JwtTokenHelper.GenerateToken(user.Username ?? "", user.Email ?? "", user.Id, secretKey);
+                var jwtSettings = _config.GetSection("Jwt").Get<JWTSettings>();
+                if (jwtSettings == null)
+                {
+                    return ResponseData.ErrorResponse("Login failed", "JWT settings are not configured properly.");
+                }
 
-              
+                // Ensure jwtSettings is not null before passing it to GenerateToken
+                if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey) || jwtSettings.SecretKey.Length < 16)
+                {
+                    return ResponseData.ErrorResponse("Login failed", "JWT secret key is invalid.");
+                }
+
+                string token = JwtTokenHelper.GenerateToken(
+                    user.Username ?? "",
+                    user.Email ?? "",
+                    user.Id,
+                    jwtSettings
+                );
 
                 var loginResponse = new LoginResponse
                 {
                     Id = user.Id.ToString(),
                     Name = user.Username ?? "",
-                    Email = user.Email ?? "",
-                    Token = token,
-                    CreatedAt = user.CreatedAt                   
+                    Email = user.Email ?? "",              
+                    CreatedAt = user.CreatedAt,
+                    Token = token
                 };
 
                 return ResponseData.GetSuccessResponse(loginResponse, "Login successful.");

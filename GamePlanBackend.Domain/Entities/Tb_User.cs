@@ -20,12 +20,13 @@ namespace GamePlanBackend.Domain.Entities
 
         public int XP { get; set; } = 0;
         public int Points { get; set; } = 0;
-        public int Hearts { get; set; } = 5; // hearts count
-        public DateTime? LastLifeClaimed { get; set; } // lives refill timer ke liye
+        public int Hearts { get; set; } = 3; 
+        public DateTime? LastLifeClaimed { get; set; } 
         public int StreakCount { get; set; } = 0;
         public DateTime? LastStreakClaimed { get; set; }
 
-
+        public DateTime? DoubleXpActiveUntil { get; set; }
+        public DateTime? UnlimitedLivesUntil { get; set; }
 
         public string? ProfileJson { get; set; }
 

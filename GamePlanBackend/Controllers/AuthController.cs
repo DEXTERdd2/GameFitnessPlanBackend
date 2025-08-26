@@ -2,12 +2,14 @@
 using GamePlanBackend.Application.Common.ResponseType;
 using GamePlanBackend.Application.DTOs.AuthDtos;
 using GamePlanBackend.Domain.Interference.IAuthService;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GamePlanBackend.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+  
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;

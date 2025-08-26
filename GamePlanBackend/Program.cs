@@ -1,7 +1,8 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting; // ✅ for HostOptions
 using GamePlanBackend.Infrastructure.Data;
 using GamePlanBackend.Infrastructure.Auth.JWT;
 using GamePlanBackend.Infrastructure.CorsConfiguration;
@@ -28,26 +29,50 @@ using GamePlanBackend.Domain.Interference.IPaymentService;
 using GamePlanBackend.Infrastructure.Services.PaymentService;
 using GamePlanBackend.Domain.Interference.ISpinRewardService;
 using GamePlanBackend.Infrastructure.Services.SpinRewardService;
+using GamePlanBackend.Infrastructure.Services.RefillTimerService;
+using GamePlanBackend.Infrastructure.Services.LootboxService;
+using GamePlanBackend.Domain.Interference.ILootboxService;
+using GamePlanBackend.Application.Services;
+using GamePlanBackend.Domain.Interference.IShopItemService;
 //using GamePlanBackend.Services.Implementations;
 //using GamePlanBackend.Domain.Interference.ILeaderboardService;
 
-
-
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.  
-builder.Services.AddDbContext<GamePlanBackendDbContext>(options =>
+// ===================== DB CONTEXT (RETRY + POOL) =====================
+builder.Services.AddDbContextPool<GamePlanBackendDbContext>(options =>
+{
+    var cs = builder.Configuration.GetConnectionString("DefaultConnection");
+
     options.UseMySql(
-        builder.Configuration.GetConnectionString("DefaultConnection"),
-        new MySqlServerVersion(new Version(10, 11, 11)) 
-    )
-    .EnableDetailedErrors()
-    .EnableSensitiveDataLogging()
-);
+        cs,
+        new MariaDbServerVersion(new Version(10, 11, 11)), 
+        my =>
+        {
+            my.EnableRetryOnFailure(
+                maxRetryCount: 5,
+                maxRetryDelay: TimeSpan.FromSeconds(5),
+                errorNumbersToAdd: null
+            );
+            my.CommandTimeout(30); 
+        });
+
+#if DEBUG
+    options.EnableDetailedErrors()
+           .EnableSensitiveDataLogging()
+           .LogTo(Console.WriteLine, LogLevel.Information);
+#endif
+});
+
+
+builder.Services.Configure<HostOptions>(o =>
+{
+    o.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore;
+});
+// =====================================================================
 
 builder.Services.AddControllers();
-builder.Services.AddCorsPolicies();
-
+builder.Services.AddCorsPolicies(); // ✅ call once
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
@@ -62,30 +87,27 @@ builder.Services.AddScoped<IUserChecklistProgressService, UserChecklistProgressS
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<IPaidItemsService, PaidItemsService>();
 builder.Services.AddScoped<ISpinRewardService, SpinRewardService>();
+builder.Services.AddScoped<ILootboxService, LootboxService>();
+builder.Services.AddScoped<IShopItemService, ShopItemService>();
 //builder.Services.AddScoped<ILeaderboardService, LeaderboardService>();
 
-
-
-
+builder.Services.AddHostedService<RefillTimerService>();
 builder.Services.AddHttpContextAccessor();
-// ? Swagger setup (if needed)
+
+// Swagger
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new() { Title = "GamePlanApi", Version = "v1" });
-
-    //  Define JWT Bearer scheme
     c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
     {
-        Description = "Enter 'Bearer' [space] and then your valid token.\n\nExample: Bearer eyJhbGciOiJIUzI1NiIs...",
+        Description = " \"Paste ONLY your JWT Token (no 'Bearer ' prefix).\"",
         Name = "Authorization",
         In = Microsoft.OpenApi.Models.ParameterLocation.Header,
         Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
         Scheme = "bearer",
         BearerFormat = "JWT"
     });
-
-    //  Require JWT token in all endpoints (unless [AllowAnonymous])
     c.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
     {
         {
@@ -105,6 +127,7 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
+// JWT
 var jwtSettingsSection = builder.Configuration.GetSection("Jwt");
 builder.Services.Configure<JWTSettings>(jwtSettingsSection);
 
@@ -114,7 +137,6 @@ if (string.IsNullOrEmpty(secretKey) || secretKey.Length < 16)
     throw new ArgumentException("Secret key is invalid. Please ensure it is at least 16 characters long.");
 }
 
-// ? JWT Authentication
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -130,38 +152,34 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-
-//stripe
+// Stripe
 var stripeSettings = builder.Configuration.GetSection("Stripe");
 var stripeSecretKey = stripeSettings["SecretKey"];
-
 if (string.IsNullOrEmpty(stripeSecretKey))
 {
     throw new ArgumentException("Stripe Secret Key is missing from configuration.");
 }
 StripeConfiguration.ApiKey = stripeSecretKey;
 
-
 builder.Services.AddAuthorization();
-builder.Services.AddCorsPolicies();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi  
 
-//app.UseCors("defaultPolicy");
-
-
+// ========================== APP PIPELINE ==========================
 var app = builder.Build();
-app.UseCors("AllowSpecificOrigin");
 
+app.UseCors("AllowSpecificOrigin");
 app.UseSwagger();
 app.UseSwaggerUI();
-// Configure the HTTP request pipeline.
+
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
+
 app.MapGet("/", context =>
 {
     context.Response.Redirect("/swagger/index.html", permanent: false);
     return Task.CompletedTask;
 });
+
 app.Run();

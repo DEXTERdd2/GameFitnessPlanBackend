@@ -18,7 +18,7 @@ namespace GamePlanBackend.Domain.Entities
 
         public string? ChecklistName { get; set; } 
 
-        public string? ToolName { get; set; } 
+        public string? ProductName { get; set; } 
 
         public decimal Price { get; set; }
 
