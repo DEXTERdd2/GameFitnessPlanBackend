@@ -7,11 +7,12 @@ namespace GamePlanBackend.Domain.Interference.IQuizService
     public interface IQuizService
     {
         ResponseModel AddQuiz(QuizDto dto);
-        ResponseModel GetAllQuizzes();
+        ResponseModel GetAllQuizzes(string? quizId = null);
         ResponseModel GetQuizzesMeta(int? userId = null, string category = "");
         ResponseModel GetQuizQuestionsById(string quizId);
         ResponseModel BuyQuiz(BuyQuizByPoints dto);
         ResponseModel BuyQuizbystripe(BuyQuizByStripeDto dto);
         ResponseModel ResultQuizPoints(ResultQuizPointsDto dto);
+        ResponseModel ActivateCooldown(StartCooldownDto dto);
     }
 }

@@ -8,8 +8,8 @@ using GamePlanBackend.Domain.Interference.IQuizService;
 using GamePlanBackend.Infrastructure.Data;
 using GamePlanBackend.Infrastructure.Utils;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 
 namespace GamePlanBackend.Infrastructure.Services.QuizService
 {
@@ -17,6 +17,7 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
     {
         private readonly GamePlanBackendDbContext _context;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private static readonly TimeSpan QuizCooldown = TimeSpan.FromDays(30);
 
         public QuizService(GamePlanBackendDbContext context, IHttpContextAccessor httpContextAccessor)
         {
@@ -33,6 +34,7 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                     QuizId = dto.QuizId,
                     QuizTitle = dto.QuizTitle,
                     Description = dto.Description,
+                    QuizType = dto.QuizType,
                     Icon = dto.Icon,
                     Dimensions = dto.Dimensions == null ? null : JsonConvert.SerializeObject(dto.Dimensions),
                     Archetypes = dto.Archetypes == null ? null : JsonConvert.SerializeObject(dto.Archetypes),
@@ -40,7 +42,7 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                     AnswerValues = dto.AnswerValues == null ? null : JsonConvert.SerializeObject(dto.AnswerValues),
                     Questions = dto.Questions == null ? null : JsonConvert.SerializeObject(dto.Questions),
                     ScoringLogic = dto.ScoringLogic == null ? null : JsonConvert.SerializeObject(dto.ScoringLogic),
-                    UserId = dto.UserId
+                    //UserId = dto.UserId
                 };
 
 
@@ -55,12 +57,17 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
             }
         }
 
-        public ResponseModel GetAllQuizzes()
+        public ResponseModel GetAllQuizzes(string? quizId = null)
         {
             try
             {
+                var query = _context.Tb_Quizzes.AsNoTracking().AsQueryable();
+
+                if (!string.IsNullOrWhiteSpace(quizId))
+                    query = query.Where(x => x.QuizId == quizId);
+
                 var quizzes = new List<QuizDto>();
-                foreach (var q in _context.Tb_Quizzes.AsEnumerable())
+                foreach (var q in query.AsEnumerable())
                 {
                     var dimensions = JsonParseHelpers.TryParseDimensions(q.Dimensions);
                     var archetypes = JsonParseHelpers.TryParseStringList(q.Archetypes, "label", "text", "name", "title", "value");
@@ -83,11 +90,14 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                         AnswerValues = answerValues,
                         Questions = questions,
                         ScoringLogic = scoringLogic
-                        
-
                     });
                 }
-                return ResponseData.GetSuccessResponse(quizzes, "All quizzes fetched.");
+
+                var msg = string.IsNullOrWhiteSpace(quizId)
+                    ? "All quizzes fetched."
+                    : (quizzes.Count > 0 ? "Quiz fetched." : $"No quiz found for quizId '{quizId}'.");
+
+                return ResponseData.GetSuccessResponse(quizzes, msg);
             }
             catch (Exception ex)
             {
@@ -96,7 +106,12 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
         }
 
 
-
+        private static string ToHms(int secs)
+        {
+            if (secs <= 0) return "00:00:00";
+            var ts = TimeSpan.FromSeconds(secs);
+            return $"{(int)ts.TotalHours:D2}:{ts.Minutes:D2}:{ts.Seconds:D2}";
+        }
         public ResponseModel GetQuizzesMeta(int? userId = null, string category = "")
         {
             try
@@ -111,7 +126,6 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                 }
 
                 IQueryable<Tb_Quiz> query = _context.Tb_Quizzes;
-
 
                 if (category == "MyQuizzes")
                 {
@@ -143,24 +157,38 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                     return ResponseData.ErrorResponse("Invalid category", "Category not recognized.");
                 }
 
-                var quizzes = query.ToList();
-                object resultDtoList;
+                var quizzes = query.AsNoTracking().ToList();
+                var now = DateTime.UtcNow;
 
+                object resultDtoList;
 
                 switch (category)
                 {
                     case "MyQuizzes":
-                        resultDtoList = quizzes.Select(q => new
+                        resultDtoList = quizzes.Select(q =>
                         {
-                            quizId = q.QuizId ?? "",
-                            slug = q.QuizId ?? "",
-                            imgSrc = q.Icon ?? "",
-                            title = q.QuizTitle,
-                            description = q.Description ?? "",
-                            progress = q.Progress ?? 0,
-                            color = q.Color ?? "",
-                            noq = q.NOQ ?? 0,
-                            heartCost = q.HeartCost
+                            bool canPlay = q.NextPlayableAtUtc == null || q.NextPlayableAtUtc <= now;
+                            int secondsRemaining = canPlay ? 0 : (int)Math.Ceiling((q.NextPlayableAtUtc!.Value - now).TotalSeconds);
+
+                            return new
+                            {
+                                quizId = q.QuizId ?? "",
+                                slug = q.QuizId ?? "",
+                                imgSrc = q.Icon ?? "",
+                                title = q.QuizTitle,
+                                description = q.Description ?? "",
+                                progress = q.Progress ?? 0,
+                                color = q.Color ?? "",
+                                noq = q.NOQ ?? 0,
+                                heartCost = q.HeartCost,
+
+
+                                canPlay,
+                                secondsRemaining,
+                                timeRemaining = ToHms(secondsRemaining),
+                                lastPlayedAtUtc = q.LastPlayedAtUtc,
+                                nextPlayableAtUtc = q.NextPlayableAtUtc
+                            };
                         }).ToList();
                         break;
 
@@ -193,16 +221,29 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                         break;
 
                     case "FreeQuizzes":
-                        resultDtoList = quizzes.Select(q => new
+                        resultDtoList = quizzes.Select(q =>
                         {
-                            quizId = q.QuizId ?? "",
-                            slug = q.QuizId ?? "",
-                            imgSrc = q.Icon ?? "",
-                            title = q.QuizTitle,
-                            hearts = q.HeartCost,
-                            description = q.Description ?? "",
-                            color = q.Color ?? "",
-                            noq = q.NOQ ?? 0
+                            bool canPlay = q.NextPlayableAtUtc == null || q.NextPlayableAtUtc <= now;
+                            int secondsRemaining = canPlay ? 0 : (int)Math.Ceiling((q.NextPlayableAtUtc!.Value - now).TotalSeconds);
+
+                            return new
+                            {
+                                quizId = q.QuizId ?? "",
+                                slug = q.QuizId ?? "",
+                                imgSrc = q.Icon ?? "",
+                                title = q.QuizTitle,
+                                hearts = q.HeartCost,
+                                description = q.Description ?? "",
+                                color = q.Color ?? "",
+                                noq = q.NOQ ?? 0,
+
+
+                                canPlay,
+                                secondsRemaining,
+                                timeRemaining = ToHms(secondsRemaining),
+                                lastPlayedAtUtc = q.LastPlayedAtUtc,
+                                nextPlayableAtUtc = q.NextPlayableAtUtc
+                            };
                         }).ToList();
                         break;
 
@@ -217,6 +258,7 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                 return ResponseData.ErrorResponse("Failed to fetch quiz metas", ex.Message);
             }
         }
+
 
 
         public ResponseModel GetQuizQuestionsById(string quizId)
@@ -398,6 +440,66 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
         }
 
 
+
+       
+        private static string ToHmsFromSeconds(int totalSeconds)
+        {
+            if (totalSeconds <= 0) return "00:00:00";
+            var ts = TimeSpan.FromSeconds(totalSeconds);
+            return $"{(int)ts.TotalHours:D2}:{ts.Minutes:D2}:{ts.Seconds:D2}";
+        }
+        private static string ToDdHhMmSs(TimeSpan span)
+        {
+            if (span < TimeSpan.Zero) span = TimeSpan.Zero;
+            return $"{span.Days:D2}:{span.Hours:D2}:{span.Minutes:D2}:{span.Seconds:D2}";
+        }
+
+        public ResponseModel ActivateCooldown(StartCooldownDto dto)
+        {
+            try
+            {
+                if (dto == null || string.IsNullOrWhiteSpace(dto.QuizId))
+                    return ResponseData.NotSuccessResponse("Invalid payload.");
+
+                var slug = dto.QuizId.Trim();
+                var quiz = _context.Tb_Quizzes.FirstOrDefault(q => q.QuizId == slug);
+                if (quiz == null)
+                    return ResponseData.NotSuccessResponse("Quiz not found.");
+
+                var now = DateTime.UtcNow;
+
+
+                if (quiz.NextPlayableAtUtc.HasValue && quiz.NextPlayableAtUtc.Value > now)
+                {
+                    var remaining = quiz.NextPlayableAtUtc.Value - now;
+                    return ResponseData.NotSuccessResponse(
+                        $"Cooldown already active. Try again in {ToDdHhMmSs(remaining)}");
+                }
+
+
+                quiz.LastPlayedAtUtc = now;
+                quiz.NextPlayableAtUtc = now.Add(QuizCooldown);
+                _context.SaveChanges();
+
+                var cooldownSeconds = (int)QuizCooldown.TotalSeconds;
+
+                return ResponseData.GetSuccessResponse(new
+                {
+                    userId = dto.UserId,
+                    quizId = slug,
+                    lastPlayedAtUtc = quiz.LastPlayedAtUtc,
+                    nextPlayableAtUtc = quiz.NextPlayableAtUtc,
+                    cooldownSeconds,
+                    cooldownTime = ToHmsFromSeconds(cooldownSeconds),
+                    cooldownLabel = ToDdHhMmSs(TimeSpan.FromSeconds(cooldownSeconds))
+                }, "Cooldown started for 30 days.");
+            }
+            catch (Exception ex)
+            {
+                return ResponseData.ErrorResponse("Failed to activate cooldown", ex.Message);
+            }
+        }
+       
 
         //public ResponseModel ResultQuizPoints(ResultQuizPointsDto dto)
         //{

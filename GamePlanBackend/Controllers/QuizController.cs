@@ -38,11 +38,11 @@ namespace GamePlanBackend.Controllers
 
         
         [HttpGet("all")]
-        public IActionResult GetAllQuizzes()
+        public IActionResult GetAllQuizzes([FromQuery] string? quizId)
         {
             try
             {
-                var result = _quizService.GetAllQuizzes();
+                var result = _quizService.GetAllQuizzes(quizId);
                 return StatusCode(result.statusCode, result);
             }
             catch (Exception ex)
@@ -131,6 +131,25 @@ namespace GamePlanBackend.Controllers
             }
         }
 
+
+        [HttpPost("activate")]
+        public IActionResult Activate([FromBody] StartCooldownDto request)
+        {
+            try
+            {
+                var result = _quizService.ActivateCooldown(request);
+                return StatusCode(result.statusCode, result);
+            }
+            catch (Exception ex)
+            {
+                var errorResponse = new ResponseModel
+                {
+                    statusCode = 500,
+                    Message = "Cooldown activation failed: " + ex.Message
+                };
+                return StatusCode(500, errorResponse);
+            }
+        }
 
     }
 }

@@ -11,7 +11,8 @@ namespace GamePlanBackend.Application.DTOs.LeaderboardUserDtos
         public int Rank { get; set; }
         public string? Username { get; set; }
         public int Score { get; set; }
-        public int XP { get; set; }
+        public int Points { get; set; }
         public int Wins { get; set; }
+        public string? Avatar { get; set; }
     }
 }

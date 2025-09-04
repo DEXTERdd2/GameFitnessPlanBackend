@@ -141,6 +141,36 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.ToTable("ItemRarities");
                 });
 
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_LeaderboardUser", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("LastUpdated")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Wins")
+                        .HasColumnType("int");
+
+                    b.Property<int>("XP")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Tb_LeaderboardUsers");
+                });
+
             modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_Lootbox", b =>
                 {
                     b.Property<int>("Id")
@@ -329,11 +359,17 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.Property<bool>("IsRecommended")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<DateTime?>("LastPlayedAtUtc")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<bool>("Locked")
                         .HasColumnType("tinyint(1)");
 
                     b.Property<int?>("NOQ")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("NextPlayableAtUtc")
+                        .HasColumnType("datetime(6)");
 
                     b.Property<string>("Price")
                         .HasColumnType("longtext");
@@ -493,6 +529,9 @@ namespace GamePlanBackend.Infrastructure.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Avatar")
+                        .HasColumnType("longtext");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
@@ -598,6 +637,17 @@ namespace GamePlanBackend.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Quiz");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_LeaderboardUser", b =>
+                {
+                    b.HasOne("GamePlanBackend.Domain.Entities.Tb_User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("User");
                 });

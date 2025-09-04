@@ -34,6 +34,8 @@ using GamePlanBackend.Infrastructure.Services.LootboxService;
 using GamePlanBackend.Domain.Interference.ILootboxService;
 using GamePlanBackend.Application.Services;
 using GamePlanBackend.Domain.Interference.IShopItemService;
+using GamePlanBackend.Domain.Interference.ILeaderboardService;
+using GamePlanBackend.Services.Implementations;
 //using GamePlanBackend.Services.Implementations;
 //using GamePlanBackend.Domain.Interference.ILeaderboardService;
 
@@ -89,7 +91,7 @@ builder.Services.AddScoped<IPaidItemsService, PaidItemsService>();
 builder.Services.AddScoped<ISpinRewardService, SpinRewardService>();
 builder.Services.AddScoped<ILootboxService, LootboxService>();
 builder.Services.AddScoped<IShopItemService, ShopItemService>();
-//builder.Services.AddScoped<ILeaderboardService, LeaderboardService>();
+builder.Services.AddScoped<ILeaderboardService, LeaderboardService>();
 
 builder.Services.AddHostedService<RefillTimerService>();
 builder.Services.AddHttpContextAccessor();

@@ -24,11 +24,14 @@ namespace GamePlanBackend.Infrastructure.Data
         public DbSet<Tb_ShopItem> ShopItems { get; set; }
 
 
-        //public DbSet<Tb_LeaderboardUser> Tb_LeaderboardUsers { get; set; }
+
+        public DbSet<Tb_LeaderboardUser> Tb_LeaderboardUsers { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            
+
+          
+
         }
     }
     

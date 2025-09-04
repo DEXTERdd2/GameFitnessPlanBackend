@@ -17,7 +17,7 @@ namespace GamePlanBackend.Domain.Entities
 
         [MaxLength(50)]
         public string? Username { get; set; }
-
+        public string? Avatar { get; set; }
         public int XP { get; set; } = 0;
         public int Points { get; set; } = 0;
         public int Hearts { get; set; } = 3; 

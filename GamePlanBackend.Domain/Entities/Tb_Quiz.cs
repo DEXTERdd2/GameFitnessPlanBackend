@@ -38,7 +38,9 @@ namespace GamePlanBackend.Domain.Entities
         public bool Locked { get; set; }
         public bool IsFreeQuiz { get; set; } = false;
         public bool IsPaidQuiz { get; set; } = false; 
-        public int? NOQ { get; set; } 
+        public int? NOQ { get; set; }
+        public DateTime? LastPlayedAtUtc { get; set; }  
+        public DateTime? NextPlayableAtUtc { get; set; }
 
         [ForeignKey("User")]
         public int UserId { get; set; }

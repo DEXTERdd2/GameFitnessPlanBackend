@@ -20,7 +20,9 @@ namespace GamePlanBackend.Domain.Entities
         public int Wins { get; set; }
         public DateTime LastUpdated { get; set; }
 
-       
+        //public virtual Tb_User? Tb_User { get; set; }
+
+
     }
 
 }
