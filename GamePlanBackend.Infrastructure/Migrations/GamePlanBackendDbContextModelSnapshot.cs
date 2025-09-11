@@ -546,8 +546,17 @@ namespace GamePlanBackend.Infrastructure.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("varchar(150)");
 
+                    b.Property<DateTime?>("EmailVerificationExpiry")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("EmailVerificationToken")
+                        .HasColumnType("longtext");
+
                     b.Property<int>("Hearts")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsEmailVerified")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<DateTime?>("LastLifeClaimed")
                         .HasColumnType("datetime(6)");

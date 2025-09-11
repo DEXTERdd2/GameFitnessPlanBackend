@@ -14,5 +14,6 @@ namespace GamePlanBackend.Domain.Interference.IAuthService
         ResponseModel Login(LoginRequest request);
         ResponseModel OAuthLogin(OAuthLoginRequest request);
         ResponseModel UpdateUserProfile(UpdateProfileRequest request);
+        ResponseModel VerifyEmail(int userId, string token);
     }
 }

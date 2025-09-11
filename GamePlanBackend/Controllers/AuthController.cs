@@ -4,6 +4,7 @@ using GamePlanBackend.Application.DTOs.AuthDtos;
 using GamePlanBackend.Domain.Interference.IAuthService;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace GamePlanBackend.Controllers
 {
@@ -13,10 +14,12 @@ namespace GamePlanBackend.Controllers
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
+        private readonly IConfiguration _config;
 
-        public AuthController(IAuthService authService)
+        public AuthController(IAuthService authService, IConfiguration config)
         {
             _authService = authService;
+            _config = config;
         }
 
         [HttpPost("register")]
@@ -35,6 +38,50 @@ namespace GamePlanBackend.Controllers
                     Message = "Registration failed: " + ex.Message
                 };
                 return StatusCode(500, errorResponse); 
+            }
+        }
+
+        [HttpGet("verify-email")]
+        public IActionResult VerifyEmail([FromQuery] int userId, [FromQuery] string token, [FromQuery] bool redirect = true)
+        {
+            try
+            {
+                var res = _authService.VerifyEmail(userId, token);
+                if (res.IsError) return BadRequest(res);
+
+                // Swagger-friendly path
+                if (!redirect) return Ok(res);
+
+                var loginUrl = _config["App:LoginRedirect"] ?? "https://your-frontend.com/login?verified=1";
+                return Redirect(loginUrl);
+            }
+            catch (Exception ex)
+            {
+                
+                return StatusCode(500, new ResponseModel
+                {
+                    statusCode = 500,
+                    Message = "Email verification failed: " + ex.Message
+                });
+            }
+        }
+
+        [HttpPost("login")]
+        public IActionResult Login([FromForm] LoginRequest request)
+        {
+            try
+            {
+                var result = _authService.Login(request);
+                return StatusCode(result.statusCode, result);
+            }
+            catch (Exception ex)
+            {
+                var errorResponse = new ResponseModel
+                {
+                    statusCode = 500,
+                    Message = "Login failed: " + ex.Message
+                };
+                return StatusCode(500, errorResponse);
             }
         }
 
@@ -78,25 +125,9 @@ namespace GamePlanBackend.Controllers
         }
 
 
+      
 
 
-        [HttpPost("login")]
-        public IActionResult Login([FromForm] LoginRequest request)
-        {
-            try
-            {
-                var result = _authService.Login(request);
-                return StatusCode(result.statusCode, result);
-            }
-            catch (Exception ex)
-            {
-                var errorResponse = new ResponseModel
-                {
-                    statusCode = 500,
-                    Message = "Login failed: " + ex.Message
-                };
-                return StatusCode(500, errorResponse); 
-            }
-        }
+
     }
 }

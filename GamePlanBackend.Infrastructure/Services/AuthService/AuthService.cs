@@ -3,10 +3,13 @@ using GamePlanBackend.Application.Common.ResponseType;
 using GamePlanBackend.Application.DTOs.AuthDtos;
 using GamePlanBackend.Domain.Entities;
 using GamePlanBackend.Domain.Interference.IAuthService;
+using GamePlanBackend.Domain.Interference.IEmailService;
 using GamePlanBackend.Infrastructure.Auth.JWT;
 using GamePlanBackend.Infrastructure.Data;
+using GamePlanBackend.Infrastructure.EmailSettings;
 using Google.Apis.Auth;
 using Microsoft.Extensions.Configuration;
+using BCrypt.Net;
 
 
 namespace GamePlanBackend.Infrastructure.Services.AuthService
@@ -15,53 +18,72 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
     {
         private readonly GamePlanBackendDbContext _context;
         private readonly IConfiguration _config;
+        private readonly IEmailService _emailService;
 
-        public AuthService(GamePlanBackendDbContext context, IConfiguration config)
+
+        public AuthService(GamePlanBackendDbContext context, IConfiguration config, IEmailService emailService)
         {
             _context = context;
             _config = config;
+            _emailService = emailService;
+
         }
 
         public ResponseModel Register(RegisterRequest request)
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(request.Email) ||
-                    string.IsNullOrWhiteSpace(request.Password))
+                if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
+                    return ResponseData.NotSuccessResponse("Email and Password are required.");
 
-                {
-                    return ResponseData.NotSuccessResponse("Email and " +
-                        "" +
-                        "" +
-                        "Password are required.");
-                }
+                var email = request.Email.Trim().ToLowerInvariant();
 
-                
+                if (_context.Tb_Users.Any(u => u.Email == email))
+                    return ResponseData.NotSuccessResponse("User already exists with this email.");
 
                 if (!string.IsNullOrWhiteSpace(request.Username) &&
                     _context.Tb_Users.Any(u => u.Username == request.Username))
-                {
                     return ResponseData.NotSuccessResponse("Name already exists.");
-                }
 
-                if (_context.Tb_Users.Any(u => u.Email == request.Email))
-                {
-                    return ResponseData.NotSuccessResponse("User already exists with this email.");
-                }
+              
+                var hash = BCrypt.Net.BCrypt.HashPassword(request.Password);
 
-                var newUser = new Tb_User
+               
+                var token = Guid.NewGuid().ToString("N");
+                var expiry = DateTime.UtcNow.AddHours(24);
+
+                var user = new Tb_User
                 {
+                    Email = email,
                     Username = request.Username,
-                    Email = request.Email,
-                    PasswordHash = request.Password,                   
+                    PasswordHash = hash,
                     LastLifeClaimed = DateTime.UtcNow,
-                    CreatedAt = DateTime.UtcNow
+                    CreatedAt = DateTime.UtcNow,
+                    IsEmailVerified = false,
+                    EmailVerificationToken = token,
+                    EmailVerificationExpiry = expiry
                 };
 
-                _context.Tb_Users.Add(newUser);
+                _context.Tb_Users.Add(user);
                 _context.SaveChanges();
 
-                return ResponseData.GetSuccessResponse("User registered successfully.");
+             
+                var apiBase = _config["App:ApiBase"] ?? "https://gameplanfitness.runasp.net";
+                var verifyUrl = $"{apiBase}/api/auth/verify-email?userId={user.Id}&token={token}";
+
+                var body = $@"
+            <div style='font-family:Arial,sans-serif'>
+              <h2>Verify your email</h2>
+              <p>Hi {(user.Username ?? "there")}, click below to confirm your email.</p>
+              <p><a href='{verifyUrl}' style='background:#4f46e5;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none'>Confirm Email</a></p>
+              <p>This link expires in 24 hours.</p>
+            </div>";
+
+               
+                var emailRes = _emailService.SendEmailAsync(user.Email, "Verify your email", body);
+                if (emailRes == null || emailRes.IsError)
+                    return ResponseData.ErrorResponse("Email send failed", emailRes?.ResponseMessage ?? "Unknown error occurred.");
+                return ResponseData.GetSuccessResponse(null, "Verification email sent. Please check your inbox.");
             }
             catch (Exception ex)
             {
@@ -69,6 +91,102 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
             }
         }
 
+
+        public ResponseModel VerifyEmail(int userId, string token)
+        {
+            try
+            {
+                var user = _context.Tb_Users.FirstOrDefault(u => u.Id == userId);
+                if (user is null)
+                    return ResponseData.NotSuccessResponse("Invalid user.");
+
+                if (string.IsNullOrWhiteSpace(token) ||
+                    user.EmailVerificationToken != token ||
+                    user.EmailVerificationExpiry is null ||
+                    user.EmailVerificationExpiry < DateTime.UtcNow)
+                {
+                    return ResponseData.NotSuccessResponse("Invalid or expired token.");
+                }
+
+                user.IsEmailVerified = true;
+                user.EmailVerificationToken = null;
+                user.EmailVerificationExpiry = null;
+                user.UpdatedAt = DateTime.UtcNow;
+                _context.SaveChanges();
+
+                return ResponseData.GetSuccessResponse(null, "Email verified successfully.");
+            }
+            catch (Exception ex)
+            {
+                return ResponseData.ErrorResponse("Verification failed", ex.Message);
+            }
+        }
+
+        public ResponseModel Login(LoginRequest request)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(request.email) || string.IsNullOrWhiteSpace(request.password))
+                    return ResponseData.NotSuccessResponse("Email/Username and Password required.");
+
+                var loginId = request.email.Trim();
+                Tb_User? user = null;
+
+                // email vs username detection
+                if (loginId.Contains("@"))
+                {
+                    var emailLower = loginId.ToLowerInvariant();
+                    user = _context.Tb_Users.FirstOrDefault(u => u.Email == emailLower);
+                }
+                else
+                {
+                    user = _context.Tb_Users.FirstOrDefault(u => u.Username == loginId);
+                }
+
+                // user not found
+                if (user == null)
+                    return ResponseData.NotSuccessResponse("Invalid email/username or password.");
+
+                // ✅ BCrypt verify (DO NOT compare with ==)
+                var passwordOk = BCrypt.Net.BCrypt.Verify(request.password, user.PasswordHash);
+                if (!passwordOk)
+                    return ResponseData.NotSuccessResponse("Invalid email/username or password.");
+
+                // ✅ ensure email is verified
+                if (!user.IsEmailVerified)
+                    return ResponseData.NotSuccessResponse("Please verify your email to continue.");
+
+                // JWT settings
+                var jwtSettings = _config.GetSection("Jwt").Get<JWTSettings>();
+                if (jwtSettings == null)
+                    return ResponseData.ErrorResponse("Login failed", "JWT settings are not configured properly.");
+
+                if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey) || jwtSettings.SecretKey.Length < 16)
+                    return ResponseData.ErrorResponse("Login failed", "JWT secret key is invalid.");
+
+                string token = JwtTokenHelper.GenerateToken(
+                    user.Username ?? "",
+                    user.Email ?? "",
+                    user.Id,
+                    jwtSettings
+                );
+
+                var loginResponse = new LoginResponse
+                {
+                    Id = user.Id.ToString(),
+                    Name = user.Username ?? "",
+                    Email = user.Email ?? "",
+                    CreatedAt = user.CreatedAt,
+                    Token = token
+                };
+
+                return ResponseData.GetSuccessResponse(loginResponse, "Login successful.");
+            }
+            catch (Exception ex)
+            {
+                return ResponseData.ErrorResponse("Login failed", ex.Message);
+            }
+        }
 
 
 
@@ -188,68 +306,7 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
 
 
 
-        public ResponseModel Login(LoginRequest request)
-        {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(request.email) || string.IsNullOrWhiteSpace(request.password))
-                    return ResponseData.NotSuccessResponse("Email/Username and Password required.");
-
-                Tb_User? user = null;
-                if (!request.email.Contains("@"))
-                {
-                    user = _context.Tb_Users.FirstOrDefault(u => u.Username == request.email);
-                }
-                else
-                {
-                    user = _context.Tb_Users.FirstOrDefault(u => u.Email == request.email);
-                }
-
-                if (user == null || user.PasswordHash.Trim() != request.password.Trim())
-                    return ResponseData.NotSuccessResponse("Invalid email/username or password.");
-
-                string secretKey = _config["Jwt:SecretKey"];
-
-                if (string.IsNullOrWhiteSpace(secretKey) || secretKey.Length < 16)
-                {
-                    throw new ArgumentException("Secret key is invalid. Minimum 16 characters.");
-                }
-
-                var jwtSettings = _config.GetSection("Jwt").Get<JWTSettings>();
-                if (jwtSettings == null)
-                {
-                    return ResponseData.ErrorResponse("Login failed", "JWT settings are not configured properly.");
-                }
-
-                // Ensure jwtSettings is not null before passing it to GenerateToken
-                if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey) || jwtSettings.SecretKey.Length < 16)
-                {
-                    return ResponseData.ErrorResponse("Login failed", "JWT secret key is invalid.");
-                }
-
-                string token = JwtTokenHelper.GenerateToken(
-                    user.Username ?? "",
-                    user.Email ?? "",
-                    user.Id,
-                    jwtSettings
-                );
-
-                var loginResponse = new LoginResponse
-                {
-                    Id = user.Id.ToString(),
-                    Name = user.Username ?? "",
-                    Email = user.Email ?? "",              
-                    CreatedAt = user.CreatedAt,
-                    Token = token
-                };
-
-                return ResponseData.GetSuccessResponse(loginResponse, "Login successful.");
-            }
-            catch (Exception ex)
-            {
-                return ResponseData.ErrorResponse("Login failed", ex.Message);
-            }
-        }
+      
 
     }
 }

@@ -16,7 +16,7 @@ namespace GamePlanBackend.Api.Tests.Controllers
         public AuthControllerTests()
         {
             _mockAuthService = new Mock<IAuthService>();
-            _controller = new AuthController(_mockAuthService.Object);
+           
         }
         #region Register Test Cases
 
