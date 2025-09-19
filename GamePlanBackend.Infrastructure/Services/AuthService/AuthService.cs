@@ -50,7 +50,7 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
 
                
                 var token = Guid.NewGuid().ToString("N");
-                var expiry = DateTime.UtcNow.AddHours(24);
+                var expiry = DateTime.UtcNow.AddHours(48);
 
                 var user = new Tb_User
                 {
@@ -97,27 +97,38 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
             try
             {
                 var user = _context.Tb_Users.FirstOrDefault(u => u.Id == userId);
-                if (user is null)
+
+                if (user == null)
                     return ResponseData.NotSuccessResponse("Invalid user.");
 
+                // If the email is already verified, skip the process
+                if (user.IsEmailVerified)
+                    return ResponseData.GetSuccessResponse(null, "Email is already verified.");
+
+                // Check if token is valid and if it has expired
                 if (string.IsNullOrWhiteSpace(token) ||
                     user.EmailVerificationToken != token ||
-                    user.EmailVerificationExpiry is null ||
+                    user.EmailVerificationExpiry == null ||
                     user.EmailVerificationExpiry < DateTime.UtcNow)
                 {
                     return ResponseData.NotSuccessResponse("Invalid or expired token.");
                 }
 
+                // Verify email and update fields
                 user.IsEmailVerified = true;
-                user.EmailVerificationToken = null;
-                user.EmailVerificationExpiry = null;
-                user.UpdatedAt = DateTime.UtcNow;
+                user.EmailVerificationToken = null; // Clear token after successful verification
+                user.EmailVerificationExpiry = null; // Clear expiry date
+                user.IsFirstTime = false; // Set IsFirstTime to false after email verification
+                user.UpdatedAt = DateTime.UtcNow; // Update the UpdatedAt field
+
+                // Save changes to the database
                 _context.SaveChanges();
 
                 return ResponseData.GetSuccessResponse(null, "Email verified successfully.");
             }
             catch (Exception ex)
             {
+                // In case of an error, return an appropriate message
                 return ResponseData.ErrorResponse("Verification failed", ex.Message);
             }
         }
@@ -132,7 +143,7 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                 var loginId = request.email.Trim();
                 Tb_User? user = null;
 
-                // email vs username detection
+             
                 if (loginId.Contains("@"))
                 {
                     var emailLower = loginId.ToLowerInvariant();
@@ -143,20 +154,28 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                     user = _context.Tb_Users.FirstOrDefault(u => u.Username == loginId);
                 }
 
-                // user not found
                 if (user == null)
                     return ResponseData.NotSuccessResponse("Invalid email/username or password.");
 
-                // ✅ BCrypt verify (DO NOT compare with ==)
+               
                 var passwordOk = BCrypt.Net.BCrypt.Verify(request.password, user.PasswordHash);
                 if (!passwordOk)
                     return ResponseData.NotSuccessResponse("Invalid email/username or password.");
 
-                // ✅ ensure email is verified
+             
                 if (!user.IsEmailVerified)
                     return ResponseData.NotSuccessResponse("Please verify your email to continue.");
 
-                // JWT settings
+              
+                bool isFirstTime = user.IsFirstTime;
+
+                if (isFirstTime)
+                {
+                    user.IsFirstTime = false;
+                    _context.Tb_Users.Update(user);
+                    _context.SaveChanges();
+                }
+
                 var jwtSettings = _config.GetSection("Jwt").Get<JWTSettings>();
                 if (jwtSettings == null)
                     return ResponseData.ErrorResponse("Login failed", "JWT settings are not configured properly.");
@@ -176,8 +195,10 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                     Id = user.Id.ToString(),
                     Name = user.Username ?? "",
                     Email = user.Email ?? "",
+                    IsFirstTime = isFirstTime,
                     CreatedAt = user.CreatedAt,
-                    Token = token
+                    Token = token,
+                  
                 };
 
                 return ResponseData.GetSuccessResponse(loginResponse, "Login successful.");

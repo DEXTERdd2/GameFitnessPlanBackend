@@ -2,8 +2,6 @@
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
 
-
-
 namespace GamePlanBackend.Infrastructure.Data
 {
     public class GamePlanBackendDbContextFactory : IDesignTimeDbContextFactory<GamePlanBackendDbContext>
@@ -11,14 +9,23 @@ namespace GamePlanBackend.Infrastructure.Data
         public GamePlanBackendDbContext CreateDbContext(string[] args)
         {
             var configuration = new ConfigurationBuilder()
-                .SetBasePath(Directory.GetCurrentDirectory()) // Ensure this method is available
+                .SetBasePath(Directory.GetCurrentDirectory())
                 .AddJsonFile("appsettings.json")
                 .Build();
 
             var optionsBuilder = new DbContextOptionsBuilder<GamePlanBackendDbContext>();
-            optionsBuilder.UseMySql(
+
+            optionsBuilder.UseSqlServer(
                 configuration.GetConnectionString("DefaultConnection"),
-                new MySqlServerVersion(new Version(10, 11, 11))
+                sql =>
+                {
+                    sql.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(10),
+                        errorNumbersToAdd: null
+                    );
+                    sql.CommandTimeout(30);
+                }
             );
 
             return new GamePlanBackendDbContext(optionsBuilder.Options);

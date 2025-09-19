@@ -2,7 +2,6 @@
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Hosting; // ✅ for HostOptions
 using GamePlanBackend.Infrastructure.Data;
 using GamePlanBackend.Infrastructure.Auth.JWT;
 using GamePlanBackend.Infrastructure.CorsConfiguration;
@@ -36,8 +35,6 @@ using GamePlanBackend.Application.Services;
 using GamePlanBackend.Domain.Interference.IShopItemService;
 using GamePlanBackend.Domain.Interference.ILeaderboardService;
 using GamePlanBackend.Services.Implementations;
-//using GamePlanBackend.Services.Implementations;
-//using GamePlanBackend.Domain.Interference.ILeaderboardService;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -46,17 +43,20 @@ builder.Services.AddDbContextPool<GamePlanBackendDbContext>(options =>
 {
     var cs = builder.Configuration.GetConnectionString("DefaultConnection");
 
-    options.UseMySql(
+    options.UseSqlServer(
         cs,
-        new MariaDbServerVersion(new Version(10, 11, 11)), 
-        my =>
+        sql =>
         {
-            my.EnableRetryOnFailure(
+            // Azure SQL resiliency
+            sql.EnableRetryOnFailure(
                 maxRetryCount: 5,
-                maxRetryDelay: TimeSpan.FromSeconds(5),
+                maxRetryDelay: TimeSpan.FromSeconds(10),
                 errorNumbersToAdd: null
             );
-            my.CommandTimeout(30); 
+            sql.CommandTimeout(30);
+            // Optional: if you want multiple active result sets
+            // sql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
+            // sql.MigrationsHistoryTable("__EFMigrationsHistory", "dbo");
         });
 
 #if DEBUG
@@ -65,7 +65,6 @@ builder.Services.AddDbContextPool<GamePlanBackendDbContext>(options =>
            .LogTo(Console.WriteLine, LogLevel.Information);
 #endif
 });
-
 
 builder.Services.Configure<HostOptions>(o =>
 {
