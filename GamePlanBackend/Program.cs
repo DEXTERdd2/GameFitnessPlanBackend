@@ -18,7 +18,7 @@ using ArcadeGameBackend.Domain.Interfaces.IStripePaymentService;
 using GamePlanBackend.Infrastructure.Services.StripePaymentService;
 using GamePlanBackend.Domain.Interference.IQuizService;
 using GamePlanBackend.Infrastructure.Services.QuizService;
-using GamePlanBackend.Infrastructure.Services.QuizResultService;
+//using GamePlanBackend.Infrastructure.Services.QuizResultService;
 using GamePlanBackend.Domain.Interference.IQuizResultService;
 using GamePlanBackend.Domain.Interference.IChecklistService;
 using GamePlanBackend.Infrastructure.Services.ChecklistService;
@@ -35,6 +35,8 @@ using GamePlanBackend.Application.Services;
 using GamePlanBackend.Domain.Interference.IShopItemService;
 using GamePlanBackend.Domain.Interference.ILeaderboardService;
 using GamePlanBackend.Services.Implementations;
+using GamePlanBackend.Domain.Interference.IQuizCooldownService;
+using GamePlanBackend.Infrastructure.Services.QuizCooldownService;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -91,6 +93,7 @@ builder.Services.AddScoped<ISpinRewardService, SpinRewardService>();
 builder.Services.AddScoped<ILootboxService, LootboxService>();
 builder.Services.AddScoped<IShopItemService, ShopItemService>();
 builder.Services.AddScoped<ILeaderboardService, LeaderboardService>();
+builder.Services.AddScoped<IQuizCooldownService, QuizCooldownService>();
 
 builder.Services.AddHostedService<RefillTimerService>();
 builder.Services.AddHttpContextAccessor();

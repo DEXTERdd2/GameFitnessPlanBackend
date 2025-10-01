@@ -19,7 +19,7 @@ namespace GamePlanBackend.Infrastructure.Services.ForgetPasswordService
             _emailService = emailService;
         }
 
-        public ResponseModel RequestResetCode(RequestResetCodeDto request)
+        public async Task<ResponseModel> RequestResetCodeAsync(RequestResetCodeDto request)
         {
             try
             {
@@ -34,7 +34,8 @@ namespace GamePlanBackend.Infrastructure.Services.ForgetPasswordService
 
                 string subject = "Reset Code";
                 string body = $"Your reset code is: {code} (valid for 10 minutes)";
-                var emailResult = _emailService.SendEmailAsync(user.Email!, subject, body);
+                var emailResult = await _emailService.SendEmailAsync(user.Email!, subject, body);
+
                 if (!emailResult.Success)
                     return emailResult;
 

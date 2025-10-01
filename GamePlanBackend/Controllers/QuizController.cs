@@ -1,5 +1,6 @@
 ﻿using GamePlanBackend.Application.Common.MiddleWare;
 using GamePlanBackend.Application.Common.ResponseType;
+using GamePlanBackend.Application.DTOs.QuizCooldownDtos;
 using GamePlanBackend.Application.DTOs.QuizDtos;
 using GamePlanBackend.Application.DTOs.Tb_QuizDtos;
 using GamePlanBackend.Domain.Interference.IQuizService;
@@ -132,24 +133,24 @@ namespace GamePlanBackend.Controllers
         }
 
 
-        [HttpPost("activate")]
-        public IActionResult Activate([FromBody] StartCooldownDto request)
-        {
-            try
-            {
-                var result = _quizService.ActivateCooldown(request);
-                return StatusCode(result.statusCode, result);
-            }
-            catch (Exception ex)
-            {
-                var errorResponse = new ResponseModel
-                {
-                    statusCode = 500,
-                    Message = "Cooldown activation failed: " + ex.Message
-                };
-                return StatusCode(500, errorResponse);
-            }
-        }
+        //[HttpPost("activate")]
+        //public IActionResult Activate([FromBody] StartCooldownDto request)
+        //{
+        //    try
+        //    {
+        //        var result = _quizService.ActivateCooldown(request);
+        //        return StatusCode(result.statusCode, result);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        var errorResponse = new ResponseModel
+        //        {
+        //            statusCode = 500,
+        //            Message = "Cooldown activation failed: " + ex.Message
+        //        };
+        //        return StatusCode(500, errorResponse);
+        //    }
+        //}
 
     }
 }

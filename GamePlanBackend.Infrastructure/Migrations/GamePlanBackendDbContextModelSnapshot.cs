@@ -409,6 +409,35 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.ToTable("Tb_Quizzes");
                 });
 
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_QuizCooldown", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("LastPlayedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("NextPlayableAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("QuizPk")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuizPk");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Tb_QuizCooldowns");
+                });
+
             modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_QuizResult", b =>
                 {
                     b.Property<int>("Id")
@@ -584,6 +613,9 @@ namespace GamePlanBackend.Infrastructure.Migrations
                     b.Property<DateTime?>("ResetCodeExpiry")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("ResultData")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("StreakCount")
                         .HasColumnType("int");
 
@@ -701,6 +733,25 @@ namespace GamePlanBackend.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_QuizCooldown", b =>
+                {
+                    b.HasOne("GamePlanBackend.Domain.Entities.Tb_Quiz", "Tb_Quiz")
+                        .WithMany()
+                        .HasForeignKey("QuizPk")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GamePlanBackend.Domain.Entities.Tb_User", "Tb_User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tb_Quiz");
+
+                    b.Navigation("Tb_User");
                 });
 
             modelBuilder.Entity("GamePlanBackend.Domain.Entities.Tb_QuizResult", b =>

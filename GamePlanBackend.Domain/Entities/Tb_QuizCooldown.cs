@@ -11,14 +11,13 @@ namespace GamePlanBackend.Domain.Entities
 
 
         [ForeignKey("Tb_User")]
-        public int UserId { get; set; }                 
+        public int UserId { get; set; }
 
         [ForeignKey("Tb_Quiz")]
-        public string QuizId { get; set; } = string.Empty;    
+        public int QuizPk { get; set; } 
 
-   
+
         public DateTime LastPlayedAtUtc { get; set; }
-      
         public DateTime NextPlayableAtUtc { get; set; }
 
        

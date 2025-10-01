@@ -22,6 +22,7 @@ namespace GamePlanBackend.Infrastructure.Data
         public DbSet<Tb_ItemCategory> ItemCategories { get; set; }
         public DbSet<Tb_ItemRarity> ItemRarities { get; set; }
         public DbSet<Tb_ShopItem> ShopItems { get; set; }
+        public DbSet<Tb_QuizCooldown> Tb_QuizCooldowns { get; set; }
 
 
 

@@ -9,7 +9,7 @@ namespace GamePlanBackend.Domain.Interference.IUserService
         ResponseModel GetAll();
         ResponseModel GetById(int id);
         ResponseModel Update(UpdateAccountRequest request);
-        ResponseModel Delete(int id);
+        ResponseModel Delete(string email);
         ResponseModel GetProfile(int userId);
         ResponseModel UpdateProfile(UpdateUserProfileRequest request);
         ResponseModel GetUserAssets(int userId);

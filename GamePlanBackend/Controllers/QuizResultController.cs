@@ -29,19 +29,28 @@ namespace GamePlanBackend.Controllers
                 return StatusCode(500, ResponseData.ErrorResponse("Internal server error", ex.Message));
             }
         }
-
         [HttpGet("get-result")]
         public IActionResult GetQuizResult(int userId)
         {
             try
             {
-                var result = _quizResultService.GetQuizResult( userId);
-                return Ok(result);
+             
+                var result = _quizResultService.GetQuizResult(userId);
+
+                if (result.statusCode == 200)
+                {
+                    return Ok(result);  
+                }
+                else
+                {
+                    return StatusCode(result.statusCode, result); 
+                }
             }
             catch (Exception ex)
             {
                 return StatusCode(500, ResponseData.ErrorResponse("Internal server error", ex.Message));
             }
         }
+
     }
 }

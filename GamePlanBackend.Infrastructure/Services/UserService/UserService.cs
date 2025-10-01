@@ -24,10 +24,10 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
                 var users = _context.Tb_Users
                     .Select(u => new UserDto
                     {
-                        Id = u.Id,
+                        //Id = u.Id,
                         Username = u.Username ?? "",
-                        Email = u.Email ?? "",
-                        CreatedAt = u.CreatedAt
+                        Email = u.Email ?? ""
+                        //CreatedAt = u.CreatedAt
 
                     }).ToList();
 
@@ -366,24 +366,36 @@ namespace GamePlanBackend.Infrastructure.Services.UserService
 
 
 
-        public ResponseModel Delete(int id)
+        public ResponseModel Delete(string email)
         {
             try
             {
-                var user = _context.Tb_Users.FirstOrDefault(u => u.Id == id);
+                if (string.IsNullOrWhiteSpace(email))
+                    return ResponseData.NotSuccessResponse("Email is required.");
+
+                var normalized = email.Trim().ToLowerInvariant();
+
+                var user = _context.Tb_Users
+                    .FirstOrDefault(u => u.Email.ToLower() == normalized);
+
                 if (user == null)
                     return ResponseData.NotSuccessResponse("User not found.");
 
                 _context.Tb_Users.Remove(user);
                 _context.SaveChanges();
 
-                return ResponseData.SaveResponse("User deleted successfully.");
+              
+                return ResponseData.DeleteSuccessResponse("User deleted successfully.");
+                // OR
+                // return ResponseData.SaveResponse(model: null, message: "User deleted successfully.");
             }
             catch (Exception ex)
             {
                 return ResponseData.ErrorResponse("Error deleting user", ex.Message);
             }
         }
+
+
     }
 
 }

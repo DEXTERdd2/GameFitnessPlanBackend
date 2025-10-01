@@ -1,4 +1,5 @@
 ﻿using GamePlanBackend.Application.Common.ResponseType;
+using GamePlanBackend.Application.DTOs.QuizCooldownDtos;
 using GamePlanBackend.Application.DTOs.QuizDtos;
 using GamePlanBackend.Application.DTOs.Tb_QuizDtos;
 
@@ -13,6 +14,6 @@ namespace GamePlanBackend.Domain.Interference.IQuizService
         ResponseModel BuyQuiz(BuyQuizByPoints dto);
         ResponseModel BuyQuizbystripe(BuyQuizByStripeDto dto);
         ResponseModel ResultQuizPoints(ResultQuizPointsDto dto);
-        ResponseModel ActivateCooldown(StartCooldownDto dto);
+        //ResponseModel ActivateCooldown(StartCooldownDto dto);
     }
 }

@@ -31,8 +31,8 @@ namespace GamePlanBackend.Domain.Entities
         public string? ProfileJson { get; set; }
 
         public DateTime? DateOfBirth { get; set; }
-        public bool IsFirstTime { get; set; } = true; 
-
+        public bool IsFirstTime { get; set; } = true;
+        public string? ResultData { get; set; }
         public bool IsEmailVerified { get; set; } = false;
         public string? EmailVerificationToken { get; set; }
         public DateTime? EmailVerificationExpiry { get; set; }

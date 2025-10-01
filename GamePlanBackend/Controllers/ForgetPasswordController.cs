@@ -18,11 +18,11 @@ namespace GamePlanBackend.Controllers
         }
 
         [HttpPost("request-reset-code")]
-        public IActionResult RequestResetCode([FromForm] RequestResetCodeDto request)
+        public async Task<IActionResult> RequestResetCode([FromForm] RequestResetCodeDto request)
         {
             try
             {
-                var response = _forgetPasswordService.RequestResetCode(request);
+                var response = await _forgetPasswordService.RequestResetCodeAsync(request);
                 return StatusCode(response.statusCode, response);
             }
             catch (Exception ex)

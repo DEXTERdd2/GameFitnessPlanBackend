@@ -6,10 +6,8 @@ using GamePlanBackend.Domain.Interference.IAuthService;
 using GamePlanBackend.Domain.Interference.IEmailService;
 using GamePlanBackend.Infrastructure.Auth.JWT;
 using GamePlanBackend.Infrastructure.Data;
-using GamePlanBackend.Infrastructure.EmailSettings;
 using Google.Apis.Auth;
 using Microsoft.Extensions.Configuration;
-using BCrypt.Net;
 
 
 namespace GamePlanBackend.Infrastructure.Services.AuthService
@@ -45,10 +43,8 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                     _context.Tb_Users.Any(u => u.Username == request.Username))
                     return ResponseData.NotSuccessResponse("Name already exists.");
 
-              
                 var hash = BCrypt.Net.BCrypt.HashPassword(request.Password);
 
-               
                 var token = Guid.NewGuid().ToString("N");
                 var expiry = DateTime.UtcNow.AddHours(48);
 
@@ -60,6 +56,8 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                     LastLifeClaimed = DateTime.UtcNow,
                     CreatedAt = DateTime.UtcNow,
                     IsEmailVerified = false,
+                    IsFirstTime = true,
+                    ResultData = null,
                     EmailVerificationToken = token,
                     EmailVerificationExpiry = expiry
                 };
@@ -67,29 +65,35 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                 _context.Tb_Users.Add(user);
                 _context.SaveChanges();
 
-             
                 var apiBase = _config["App:ApiBase"] ?? "https://gameplanfitness.runasp.net";
                 var verifyUrl = $"{apiBase}/api/auth/verify-email?userId={user.Id}&token={token}";
 
                 var body = $@"
-            <div style='font-family:Arial,sans-serif'>
-              <h2>Verify your email</h2>
-              <p>Hi {(user.Username ?? "there")}, click below to confirm your email.</p>
-              <p><a href='{verifyUrl}' style='background:#4f46e5;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none'>Confirm Email</a></p>
-              <p>This link expires in 24 hours.</p>
-            </div>";
+<div style='font-family:Arial,sans-serif'>
+    <h2>Verify your email</h2>
+    <p>Hi {(user.Username ?? "there")}, click below to confirm your email.</p>
+    <p>
+        <a href='{verifyUrl}' 
+           style='background:#4f46e5;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none'>
+           Confirm Email
+        </a>
+    </p>
+    <p>This link expires in 24 hours.</p>
+</div>";
 
-               
-                var emailRes = _emailService.SendEmailAsync(user.Email, "Verify your email", body);
+                var emailRes = _emailService.SendEmailAsync(user.Email, "Verify your email", body).Result;
                 if (emailRes == null || emailRes.IsError)
                     return ResponseData.ErrorResponse("Email send failed", emailRes?.ResponseMessage ?? "Unknown error occurred.");
-                return ResponseData.GetSuccessResponse(null, "Verification email sent. Please check your inbox.");
+
+                return ResponseData.GetSuccessResponse(new { userId = user.Id },
+                    "Verification email sent. Please check your inbox.");
             }
             catch (Exception ex)
             {
                 return ResponseData.ErrorResponse("Registration failed", ex.Message);
             }
         }
+
 
 
         public ResponseModel VerifyEmail(int userId, string token)
@@ -101,11 +105,11 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                 if (user == null)
                     return ResponseData.NotSuccessResponse("Invalid user.");
 
-                // If the email is already verified, skip the process
+
                 if (user.IsEmailVerified)
                     return ResponseData.GetSuccessResponse(null, "Email is already verified.");
 
-                // Check if token is valid and if it has expired
+
                 if (string.IsNullOrWhiteSpace(token) ||
                     user.EmailVerificationToken != token ||
                     user.EmailVerificationExpiry == null ||
@@ -114,21 +118,21 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                     return ResponseData.NotSuccessResponse("Invalid or expired token.");
                 }
 
-                // Verify email and update fields
-                user.IsEmailVerified = true;
-                user.EmailVerificationToken = null; // Clear token after successful verification
-                user.EmailVerificationExpiry = null; // Clear expiry date
-                user.IsFirstTime = false; // Set IsFirstTime to false after email verification
-                user.UpdatedAt = DateTime.UtcNow; // Update the UpdatedAt field
 
-                // Save changes to the database
+                user.IsEmailVerified = true;
+                user.EmailVerificationToken = null;
+                user.EmailVerificationExpiry = null;
+                user.UpdatedAt = DateTime.UtcNow;
+
+
+
                 _context.SaveChanges();
 
                 return ResponseData.GetSuccessResponse(null, "Email verified successfully.");
             }
             catch (Exception ex)
             {
-                // In case of an error, return an appropriate message
+
                 return ResponseData.ErrorResponse("Verification failed", ex.Message);
             }
         }
@@ -143,7 +147,7 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                 var loginId = request.email.Trim();
                 Tb_User? user = null;
 
-             
+
                 if (loginId.Contains("@"))
                 {
                     var emailLower = loginId.ToLowerInvariant();
@@ -157,24 +161,26 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                 if (user == null)
                     return ResponseData.NotSuccessResponse("Invalid email/username or password.");
 
-               
+
                 var passwordOk = BCrypt.Net.BCrypt.Verify(request.password, user.PasswordHash);
                 if (!passwordOk)
                     return ResponseData.NotSuccessResponse("Invalid email/username or password.");
 
-             
+
                 if (!user.IsEmailVerified)
                     return ResponseData.NotSuccessResponse("Please verify your email to continue.");
 
-              
+
                 bool isFirstTime = user.IsFirstTime;
 
                 if (isFirstTime)
                 {
+
                     user.IsFirstTime = false;
                     _context.Tb_Users.Update(user);
                     _context.SaveChanges();
                 }
+
 
                 var jwtSettings = _config.GetSection("Jwt").Get<JWTSettings>();
                 if (jwtSettings == null)
@@ -190,6 +196,7 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                     jwtSettings
                 );
 
+
                 var loginResponse = new LoginResponse
                 {
                     Id = user.Id.ToString(),
@@ -197,8 +204,7 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                     Email = user.Email ?? "",
                     IsFirstTime = isFirstTime,
                     CreatedAt = user.CreatedAt,
-                    Token = token,
-                  
+                    Token = token
                 };
 
                 return ResponseData.GetSuccessResponse(loginResponse, "Login successful.");
@@ -208,6 +214,8 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                 return ResponseData.ErrorResponse("Login failed", ex.Message);
             }
         }
+
+
 
 
 
@@ -251,7 +259,7 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                         return ResponseData.ErrorResponse("OAuth login failed", "JWT settings are not configured properly.");
                     }
 
-                   
+
                     if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey) || jwtSettings.SecretKey.Length < 16)
                     {
                         return ResponseData.ErrorResponse("OAuth login failed", "JWT secret key is invalid.");
@@ -268,7 +276,7 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                     {
                         Id = user.Id.ToString(),
                         Name = user.Username ?? "",
-                        Email = user.Email ?? "",                      
+                        Email = user.Email ?? "",
                         CreatedAt = user.CreatedAt,
                         Token = token
                     };
@@ -294,25 +302,25 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
                 if (user == null)
                     return ResponseData.NotSuccessResponse("User not found.");
 
-               
+
                 if (!string.IsNullOrWhiteSpace(user.Username) && user.DateOfBirth != null)
                     return ResponseData.NotSuccessResponse("Profile has already been completed.");
 
-             
+
                 var duplicate = _context.Tb_Users.Any(u => u.Username == request.DisplayName && u.Id != request.UserId);
                 if (duplicate)
                     return ResponseData.NotSuccessResponse("This username is already taken.");
 
-        
+
                 user.Username = request.DisplayName;
                 user.DateOfBirth = request.DateOfBirth;
                 user.UpdatedAt = DateTime.UtcNow;
 
                 _context.SaveChanges();
 
-              
 
-                return ResponseData.GetSuccessResponse( "Profile updated & logged in.");
+
+                return ResponseData.GetSuccessResponse("Profile updated & logged in.");
             }
             catch (Exception ex)
             {
@@ -327,7 +335,7 @@ namespace GamePlanBackend.Infrastructure.Services.AuthService
 
 
 
-      
+
 
     }
 }

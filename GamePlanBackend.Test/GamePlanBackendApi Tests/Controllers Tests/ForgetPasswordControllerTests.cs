@@ -22,9 +22,9 @@ namespace GamePlanBackend.Api.Tests.Controllers
         #region RequestResetCode Test Cases
 
         [Fact]
-        public void RequestResetCode_ShouldReturnSuccess_WhenValidRequest()
+        public async Task RequestResetCode_ShouldReturnSuccess_WhenValidRequest()
         {
-           
+            // Arrange
             var request = new RequestResetCodeDto { Email = "test@example.com" };
             var expectedResponse = new ResponseModel
             {
@@ -32,12 +32,13 @@ namespace GamePlanBackend.Api.Tests.Controllers
                 Message = "Reset code sent successfully"
             };
 
-            _mockService.Setup(s => s.RequestResetCode(It.IsAny<RequestResetCodeDto>()))
-                        .Returns(expectedResponse);
+            _mockService.Setup(s => s.RequestResetCodeAsync(It.IsAny<RequestResetCodeDto>()))
+                        .ReturnsAsync(expectedResponse);
 
-            
-            var result = _controller.RequestResetCode(request) as ObjectResult;
+            // Act
+            var result = await _controller.RequestResetCode(request) as ObjectResult;
 
+            // Assert
             Assert.NotNull(result);
             Assert.Equal(200, result.StatusCode);
             var response = result.Value as ResponseModel;
@@ -46,17 +47,18 @@ namespace GamePlanBackend.Api.Tests.Controllers
         }
 
         [Fact]
-        public void RequestResetCode_ShouldReturnError_WhenExceptionThrown()
+        public async Task RequestResetCode_ShouldReturnError_WhenExceptionThrown()
         {
-            
+            // Arrange
             var request = new RequestResetCodeDto { Email = "test@example.com" };
-            _mockService.Setup(s => s.RequestResetCode(It.IsAny<RequestResetCodeDto>()))
-                        .Throws(new Exception("Service failed"));
 
-           
-            var result = _controller.RequestResetCode(request) as ObjectResult;
+            _mockService.Setup(s => s.RequestResetCodeAsync(It.IsAny<RequestResetCodeDto>()))
+                        .ThrowsAsync(new Exception("Service failed"));
 
-            
+            // Act
+            var result = await _controller.RequestResetCode(request) as ObjectResult;
+
+            // Assert
             Assert.NotNull(result);
             Assert.Equal(500, result.StatusCode);
             var response = result.Value as ResponseModel;

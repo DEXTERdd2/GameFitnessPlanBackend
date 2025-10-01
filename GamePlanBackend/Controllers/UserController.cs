@@ -147,12 +147,12 @@ namespace GamePlanBackend.Controllers
         }
 
 
-        [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        [HttpDelete]
+        public IActionResult Delete([FromQuery] string email)
         {
             try
             {
-                var result = _userService.Delete(id);
+                var result = _userService.Delete(email);
                 return StatusCode(result.statusCode, result);
             }
             catch (Exception ex)
@@ -160,6 +160,7 @@ namespace GamePlanBackend.Controllers
                 return StatusCode(500, ResponseData.ErrorResponse("Error deleting user", ex.Message));
             }
         }
+
     }
 
 }

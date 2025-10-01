@@ -9,8 +9,6 @@ namespace GamePlanBackend.Infrastructure.Utils
         public static string? UnwrapIfDoubleEncoded(string? s)
         {
             if (string.IsNullOrWhiteSpace(s)) return s;
-            s = s.Trim();
-            // Looks like a quoted JSON string with escapes → unwrap once
             if (s.Length >= 2 && s[0] == '"' && s[^1] == '"' && s.Contains("\\\""))
                 return JsonConvert.DeserializeObject<string>(s);
             return s;

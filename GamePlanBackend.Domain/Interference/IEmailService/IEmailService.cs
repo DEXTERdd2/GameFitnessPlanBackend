@@ -4,6 +4,6 @@ namespace GamePlanBackend.Domain.Interference.IEmailService
 {
     public interface IEmailService
     {
-        ResponseModel SendEmailAsync(string to, string subject, string htmlBody);
+        Task<ResponseModel> SendEmailAsync(string to, string subject, string htmlBody);
     }
 }

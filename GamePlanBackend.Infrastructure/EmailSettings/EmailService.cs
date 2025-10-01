@@ -16,11 +16,10 @@ namespace GamePlanBackend.Infrastructure.EmailSettings
             _settings = options.Value;
         }
 
-        public ResponseModel SendEmailAsync(string to, string subject, string htmlBody)
+        public async Task<ResponseModel> SendEmailAsync(string to, string subject, string htmlBody)
         {
             try
             {
-
                 if (string.IsNullOrWhiteSpace(to))
                     return ResponseData.NotSuccessResponse("Recipient email is missing.");
 
@@ -40,7 +39,7 @@ namespace GamePlanBackend.Infrastructure.EmailSettings
 
                 message.To.Add(to);
 
-                client.Send(message);
+                await client.SendMailAsync(message); 
 
                 return ResponseData.SaveResponse("Email sent successfully.");
             }
@@ -49,6 +48,7 @@ namespace GamePlanBackend.Infrastructure.EmailSettings
                 return ResponseData.ErrorResponse("Failed to send email", ex.Message);
             }
         }
+
 
     }
 }

@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using GamePlanBackend.Application.Common.MiddleWare;
 using GamePlanBackend.Application.Common.ResponseType;
+using GamePlanBackend.Application.DTOs.QuizCooldownDtos;
 using GamePlanBackend.Application.DTOs.QuizDtos;
 using GamePlanBackend.Application.DTOs.Tb_QuizDtos;
 using GamePlanBackend.Domain.Entities;
@@ -112,6 +113,7 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
             var ts = TimeSpan.FromSeconds(secs);
             return $"{(int)ts.TotalHours:D2}:{ts.Minutes:D2}:{ts.Seconds:D2}";
         }
+
         public ResponseModel GetQuizzesMeta(int? userId = null, string category = "")
         {
             try
@@ -160,6 +162,12 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                 var quizzes = query.AsNoTracking().ToList();
                 var now = DateTime.UtcNow;
 
+                // 🔑 Prefetch per-user cooldowns mapped by QuizPk (q.Id)
+                var quizIds = quizzes.Select(q => q.Id).ToList();
+                var cooldowns = _context.Tb_QuizCooldowns.AsNoTracking()
+                    .Where(c => c.UserId == userId && quizIds.Contains(c.QuizPk))
+                    .ToDictionary(c => c.QuizPk, c => c);
+
                 object resultDtoList;
 
                 switch (category)
@@ -167,8 +175,9 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                     case "MyQuizzes":
                         resultDtoList = quizzes.Select(q =>
                         {
-                            bool canPlay = q.NextPlayableAtUtc == null || q.NextPlayableAtUtc <= now;
-                            int secondsRemaining = canPlay ? 0 : (int)Math.Ceiling((q.NextPlayableAtUtc!.Value - now).TotalSeconds);
+                            cooldowns.TryGetValue(q.Id, out var cd);
+                            bool canPlay = cd == null || cd.NextPlayableAtUtc <= now;
+                            int secondsRemaining = canPlay ? 0 : (int)Math.Ceiling((cd!.NextPlayableAtUtc - now).TotalSeconds);
 
                             return new
                             {
@@ -182,12 +191,12 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                                 noq = q.NOQ ?? 0,
                                 heartCost = q.HeartCost,
 
-
+                                // ⏱ per-user cooldown
                                 canPlay,
                                 secondsRemaining,
                                 timeRemaining = ToHms(secondsRemaining),
-                                lastPlayedAtUtc = q.LastPlayedAtUtc,
-                                nextPlayableAtUtc = q.NextPlayableAtUtc
+                                lastPlayedAtUtc = cd?.LastPlayedAtUtc,
+                                nextPlayableAtUtc = cd?.NextPlayableAtUtc
                             };
                         }).ToList();
                         break;
@@ -223,8 +232,9 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                     case "FreeQuizzes":
                         resultDtoList = quizzes.Select(q =>
                         {
-                            bool canPlay = q.NextPlayableAtUtc == null || q.NextPlayableAtUtc <= now;
-                            int secondsRemaining = canPlay ? 0 : (int)Math.Ceiling((q.NextPlayableAtUtc!.Value - now).TotalSeconds);
+                            cooldowns.TryGetValue(q.Id, out var cd);
+                            bool canPlay = cd == null || cd.NextPlayableAtUtc <= now;
+                            int secondsRemaining = canPlay ? 0 : (int)Math.Ceiling((cd!.NextPlayableAtUtc - now).TotalSeconds);
 
                             return new
                             {
@@ -237,12 +247,12 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                                 color = q.Color ?? "",
                                 noq = q.NOQ ?? 0,
 
-
+                                // ⏱ per-user cooldown
                                 canPlay,
                                 secondsRemaining,
                                 timeRemaining = ToHms(secondsRemaining),
-                                lastPlayedAtUtc = q.LastPlayedAtUtc,
-                                nextPlayableAtUtc = q.NextPlayableAtUtc
+                                lastPlayedAtUtc = cd?.LastPlayedAtUtc,
+                                nextPlayableAtUtc = cd?.NextPlayableAtUtc
                             };
                         }).ToList();
                         break;
@@ -258,6 +268,7 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
                 return ResponseData.ErrorResponse("Failed to fetch quiz metas", ex.Message);
             }
         }
+
 
 
 
@@ -442,63 +453,63 @@ namespace GamePlanBackend.Infrastructure.Services.QuizService
 
 
        
-        private static string ToHmsFromSeconds(int totalSeconds)
-        {
-            if (totalSeconds <= 0) return "00:00:00";
-            var ts = TimeSpan.FromSeconds(totalSeconds);
-            return $"{(int)ts.TotalHours:D2}:{ts.Minutes:D2}:{ts.Seconds:D2}";
-        }
-        private static string ToDdHhMmSs(TimeSpan span)
-        {
-            if (span < TimeSpan.Zero) span = TimeSpan.Zero;
-            return $"{span.Days:D2}:{span.Hours:D2}:{span.Minutes:D2}:{span.Seconds:D2}";
-        }
+        //private static string ToHmsFromSeconds(int totalSeconds)
+        //{
+        //    if (totalSeconds <= 0) return "00:00:00";
+        //    var ts = TimeSpan.FromSeconds(totalSeconds);
+        //    return $"{(int)ts.TotalHours:D2}:{ts.Minutes:D2}:{ts.Seconds:D2}";
+        //}
+        //private static string ToDdHhMmSs(TimeSpan span)
+        //{
+        //    if (span < TimeSpan.Zero) span = TimeSpan.Zero;
+        //    return $"{span.Days:D2}:{span.Hours:D2}:{span.Minutes:D2}:{span.Seconds:D2}";
+        //}
 
-        public ResponseModel ActivateCooldown(StartCooldownDto dto)
-        {
-            try
-            {
-                if (dto == null || string.IsNullOrWhiteSpace(dto.QuizId))
-                    return ResponseData.NotSuccessResponse("Invalid payload.");
+        //public ResponseModel ActivateCooldown(StartCooldownDto dto)
+        //{
+        //    try
+        //    {
+        //        if (dto == null || string.IsNullOrWhiteSpace(dto.QuizId))
+        //            return ResponseData.NotSuccessResponse("Invalid payload.");
 
-                var slug = dto.QuizId.Trim();
-                var quiz = _context.Tb_Quizzes.FirstOrDefault(q => q.QuizId == slug);
-                if (quiz == null)
-                    return ResponseData.NotSuccessResponse("Quiz not found.");
+        //        var slug = dto.QuizId.Trim();
+        //        var quiz = _context.Tb_Quizzes.FirstOrDefault(q => q.QuizId == slug);
+        //        if (quiz == null)
+        //            return ResponseData.NotSuccessResponse("Quiz not found.");
 
-                var now = DateTime.UtcNow;
-
-
-                if (quiz.NextPlayableAtUtc.HasValue && quiz.NextPlayableAtUtc.Value > now)
-                {
-                    var remaining = quiz.NextPlayableAtUtc.Value - now;
-                    return ResponseData.NotSuccessResponse(
-                        $"Cooldown already active. Try again in {ToDdHhMmSs(remaining)}");
-                }
+        //        var now = DateTime.UtcNow;
 
 
-                quiz.LastPlayedAtUtc = now;
-                quiz.NextPlayableAtUtc = now.Add(QuizCooldown);
-                _context.SaveChanges();
+        //        if (quiz.NextPlayableAtUtc.HasValue && quiz.NextPlayableAtUtc.Value > now)
+        //        {
+        //            var remaining = quiz.NextPlayableAtUtc.Value - now;
+        //            return ResponseData.NotSuccessResponse(
+        //                $"Cooldown already active. Try again in {ToDdHhMmSs(remaining)}");
+        //        }
 
-                var cooldownSeconds = (int)QuizCooldown.TotalSeconds;
 
-                return ResponseData.GetSuccessResponse(new
-                {
-                    userId = dto.UserId,
-                    quizId = slug,
-                    lastPlayedAtUtc = quiz.LastPlayedAtUtc,
-                    nextPlayableAtUtc = quiz.NextPlayableAtUtc,
-                    cooldownSeconds,
-                    cooldownTime = ToHmsFromSeconds(cooldownSeconds),
-                    cooldownLabel = ToDdHhMmSs(TimeSpan.FromSeconds(cooldownSeconds))
-                }, "Cooldown started for 30 days.");
-            }
-            catch (Exception ex)
-            {
-                return ResponseData.ErrorResponse("Failed to activate cooldown", ex.Message);
-            }
-        }
+        //        quiz.LastPlayedAtUtc = now;
+        //        quiz.NextPlayableAtUtc = now.Add(QuizCooldown);
+        //        _context.SaveChanges();
+
+        //        var cooldownSeconds = (int)QuizCooldown.TotalSeconds;
+
+        //        return ResponseData.GetSuccessResponse(new
+        //        {
+        //            userId = dto.UserId,
+        //            quizId = slug,
+        //            lastPlayedAtUtc = quiz.LastPlayedAtUtc,
+        //            nextPlayableAtUtc = quiz.NextPlayableAtUtc,
+        //            cooldownSeconds,
+        //            cooldownTime = ToHmsFromSeconds(cooldownSeconds),
+        //            cooldownLabel = ToDdHhMmSs(TimeSpan.FromSeconds(cooldownSeconds))
+        //        }, "Cooldown started for 30 days.");
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return ResponseData.ErrorResponse("Failed to activate cooldown", ex.Message);
+        //    }
+        //}
        
 
         //public ResponseModel ResultQuizPoints(ResultQuizPointsDto dto)

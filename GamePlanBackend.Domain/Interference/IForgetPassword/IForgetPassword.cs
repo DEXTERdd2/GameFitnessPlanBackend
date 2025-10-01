@@ -5,7 +5,7 @@ namespace GamePlanBackend.Domain.Interference.IForgetPassword
 {
    public interface IForgetPassword
     {
-        ResponseModel RequestResetCode(RequestResetCodeDto request);
+        Task<ResponseModel> RequestResetCodeAsync(RequestResetCodeDto request);
         ResponseModel VerifyResetCode(VerifyResetCodeDto request);
         ResponseModel ResetPassword(ResetPasswordDto request);
     }
